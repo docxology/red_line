@@ -67,6 +67,10 @@ slide deck is a release deliverable. The renderer also emits per-section HTML
 files for local navigation, but the combined HTML is the citation-resolved web
 artifact and the one to publish.
 
+To publish the HTML, copy `output/web/` and `output/figures/` as sibling
+directories. Serve their common parent and use `web/index.html` as the entry
+point so the relative `../figures/` links resolve.
+
 The render comparison also materializes `output/data/release_inputs.json`, a
 deterministic snapshot of the source ledgers, figure-registry hash, and live
 analysis metrics. This keeps the shared output validator and release manifest
