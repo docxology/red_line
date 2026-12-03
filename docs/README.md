@@ -26,7 +26,7 @@ Current registry SHA-256:
 - [Standalone workflow and link checks](standalone.md)
 - [Manuscript and section order](manuscript/README.md)
 - [Publication and citation](publication.md)
-- [Release backlog](backlog.md) and [release history](../CHANGELOG.md)
+- [Historical release packets](releases/README.md), [release backlog](backlog.md), and [release history](../CHANGELOG.md)
 
 ## Core references
 
