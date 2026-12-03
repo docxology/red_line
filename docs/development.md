@@ -79,8 +79,8 @@ assets:
 The pinned [template renderer](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2)
 uses the numbered sections and [configuration](manuscript/config.yaml) in
 [docs/manuscript/](manuscript/README.md). In addition to the local prerequisites,
-install Pandoc, pandoc-crossref, XeLaTeX with the template's TeX packages, and
-Poppler for PDF verification.
+install Pandoc, pandoc-crossref, XeLaTeX with the template's TeX packages,
+BibTeX on `PATH`, and Poppler for PDF verification.
 
 From the root of a Red Line checkout named `red_line`, use a fresh engine
 checkout:
