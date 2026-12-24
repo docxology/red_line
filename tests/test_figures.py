@@ -112,6 +112,21 @@ def test_build_figures_fails_loudly_when_rasterizer_skips_png_write(tmp_path: Pa
         build_figures(tmp_path, rasterizer=rasterizer)
 
 
+def test_build_figures_writes_no_figures_when_rasterizer_is_missing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    empty_path = tmp_path / "empty-path"
+    empty_path.mkdir()
+
+    monkeypatch.setenv("PATH", str(empty_path))
+
+    with pytest.raises(RuntimeError, match="rsvg-convert"):
+        build_figures(tmp_path)
+
+    figures = tmp_path / "output" / "figures"
+    assert list(figures.iterdir()) == []
+
+
 def test_build_figures_cli_reports_generated_count() -> None:
     result = subprocess.run(
         [sys.executable, "scripts/build_figures.py"],
