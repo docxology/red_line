@@ -32,15 +32,19 @@ Everything except typeset itself.
 | Surface | Command | Needs anything external? |
 | --- | --- | --- |
 | Full test suite and coverage gate | `.venv/bin/python -m pytest tests/ --cov=red_line --cov-fail-under=90` | `rsvg-convert` for generated figure checks |
-| Deterministic figures (18 SVG + 18 PNG + registry) | `.venv/bin/python scripts/build_figures.py` | `rsvg-convert` for PNG rasterization |
+| Deterministic figures (18 SVG + 18 PNG + registry) | `.venv/bin/python scripts/build_figures.py` | `rsvg-convert`, resolved before any figure is written |
 | Canary statement and hash | `scripts/build_canary.py`, `scripts/check_canary.py` | no |
-| Every contract validator | `scripts/validate_*.py` | no |
+| Four contract validators (`validate_source_claims.py`, `validate_claim_register.py`, `validate_proposed_red_lines.py`, `validate_release_bindings.py`) | `scripts/validate_<name>.py` | no |
+| Visual-bindings validator | `scripts/validate_visual_bindings.py` | the generated `output/figures/` tree; run `scripts/build_figures.py` first |
 | Release input snapshot and manifest | `scripts/build_release_data.py`, `scripts/build_release_manifest.py` | no |
 | Project quality gate (without `--render`) | `scripts/quality_gate.py --as-of <date>` | uv and `rsvg-convert` |
 
-`rsvg-convert` is a system tool, not a Python dependency; without it the SVG
-figures still build and the rasterization step fails loudly rather than
-producing a silently empty PNG.
+`rsvg-convert` is a system tool, not a Python dependency. The figure build
+resolves it before writing any figure, so without it `scripts/build_figures.py`
+fails loudly with install guidance and produces no SVG or PNG files.
+`validate_visual_bindings.py` consumes the generated registry and PNG/SVG
+sources, which is why it is not one of the input-free validators; the quality
+gate builds figures before running it.
 
 ## What it cannot do alone
 
@@ -108,8 +112,15 @@ not a combined evaluator.
 ## Validation after separation
 
 Run the offline gate first — the suite and the figure build are the surfaces
-that must pass unchanged in a clone. Then check that the copy has not acquired a
-path out of itself:
+that must pass unchanged in a clone. Build figures before the visual-bindings
+validator, which reads the generated `output/figures/` tree:
+
+```bash
+.venv/bin/python scripts/build_figures.py
+.venv/bin/python scripts/validate_visual_bindings.py
+```
+
+Then check that the copy has not acquired a path out of itself:
 
 ```bash
 .venv/bin/python -m pytest tests/test_standalone_contract.py -v

@@ -1,6 +1,6 @@
 # red_line
 
-**Publication:** red_line — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.24069256](https://doi.org/10.5281/zenodo.24069256) · [Cite this work](CITATION.cff)
+**Publication:** red_line — Daniel Ari Friedman. Cite this edition (0.5.2) through the repository: [CITATION.cff](CITATION.cff) · Historical `v0.5.1` source archive (not this version): [10.5281/zenodo.24069256](https://doi.org/10.5281/zenodo.24069256)
 
 **A versioned personal security boundary — a beacon, canary, and explicit No
 document — for dual-use development work.**

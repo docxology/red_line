@@ -24,8 +24,13 @@ uv sync --locked --extra dev
 ```
 
 `.venv/bin/python` is the interpreter for every command below. There is no
-`infrastructure/` layer and no LLM/network dependency — the package imports only
-`dataclasses`, `enum`, `hashlib`, `json`, `datetime`, and `collections`.
+`infrastructure/` layer and no LLM/network dependency. The runtime has no
+third-party dependencies: the package uses only the Python standard library,
+including `dataclasses`, `enum`, `hashlib`, `json`, `datetime`, `re`, `pathlib`,
+`subprocess`, `shutil`, `importlib.metadata`, and `xml.etree.ElementTree`.
+Figure and release tooling also invokes external executables — `git`, `uv`,
+`rsvg-convert`, and `pdftotext` — and reads or writes files under the project
+root; those boundaries are described below.
 
 ## The gate
 
@@ -44,6 +49,11 @@ One command is the full self-test:
   above the floor."
 - Coverage is branch-aware (`branch = true`); a new conditional needs both arms
   exercised.
+
+`scripts/validate_visual_bindings.py` reads the generated `output/figures/`
+tree, so run `scripts/build_figures.py` before it on a clean checkout;
+`scripts/quality_gate.py` performs that ordering automatically. The other four
+`scripts/validate_*.py` wrappers need no generated inputs.
 
 A green run means the artifact is internally consistent (beacon prose pinned to
 the machine registry, invariants hold, trust-model boundaries asserted). It does
@@ -359,9 +369,11 @@ construction. See [`VERIFY.md`](VERIFY.md) for the third-party runbook.
 ## Package rules
 
 - `src/red_line/` **must never import `infrastructure.*`** and must stay **pure
-  stdlib**. This mirrors the `template_code_project` lineage: the package is
-  infrastructure-independent domain logic with deterministic behavior and no
-  I/O. Any I/O belongs in `scripts/`.
+  stdlib**. This mirrors the `template_code_project` lineage: the core policy
+  packages are infrastructure-independent domain logic with deterministic
+  behavior, while `release/` and `figures/` perform the filesystem, subprocess,
+  and external-tool I/O that the release tooling needs. The `scripts/` wrappers
+  remain thin argument parsers that call those package functions.
 - The public API is re-exported from
   [`src/red_line/__init__.py`](../src/red_line/__init__.py) — `RedLine`, `DeploymentTier`
   (`HOSTED`/`CONNECTED`/`AIR_GAPPED`), `Severity`

@@ -1,0 +1,43 @@
+name: Quality gate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version-file: .python-version
+          enable-cache: true
+
+      - name: Install rsvg-convert
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: Install the locked dev environment
+        run: uv sync --locked --extra dev
+
+      # The non-render gate needs no docxology/template checkout. The render
+      # comparison and strict manifest stay manual because they require a
+      # separate pinned template engine checkout.
+      - name: Run the project quality gate
+        run: uv run --no-sync python scripts/quality_gate.py --as-of "$(date -u +%F)"
+
+      - name: Verify canary freshness and registry hash
+        run: uv run --no-sync python scripts/check_canary.py
