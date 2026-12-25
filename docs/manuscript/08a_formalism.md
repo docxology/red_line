@@ -242,10 +242,15 @@ For an `any`-mode exemption every single trigger token matches; for an
 and only the full trigger set does. The live registry carries thirteen
 `any`-mode and three `all`-mode exemptions, and every `all`-mode exemption has
 exactly two trigger tokens. Run through the real evaluator against an anchor
-from the exemption's own line, each `all`-mode exemption's line is
-`NON_COMPLIANT` when one trigger token is declared and `COMPLIANT` when both
-are — fifty-eight executed evaluations, every row behaving as its mode
-requires.
+from the exemption's own line at the default probe tier unless a single
+reserved deployment-tier token sets the action tier, each `all`-mode
+exemption's line is `NON_COMPLIANT` when one trigger token is declared and
+`COMPLIANT` when both are, and each `any`-mode exemption's line is `COMPLIANT`
+on every single token it declares. The live sweep performs fifty-seven
+executed evaluations; the one remaining trigger set, the `any`-mode
+`retained-oversight` pair `hosted` and `connected`, names two incompatible
+reserved deployment tiers and is recorded as an explicit tier conflict rather
+than evaluated. Every evaluated row behaves as its mode requires.
 :::
 
 ::: {.proposition #prop:tier-monotone title="Singleton sweep: no observed tier inversions"}
@@ -373,11 +378,12 @@ that every sentence is verified.
 The two propositions that are hardest to see from the code alone have their own
 plates. [@fig:evidence-gate-sensitivity] renders the forty-five perturbations
 behind [@prop:evidence-conjunction], and [@fig:exemption-trigger-semantics]
-renders the fifty-eight probes behind [@prop:trigger-mode].
+renders the fifty-eight probes behind [@prop:trigger-mode] — fifty-seven
+executed evaluations and one explicit tier-token conflict.
 
 ![Degrade one intake dimension and the compliant result is withdrawn. Single-dimension perturbation sweep computed by `red_line.analysis.evidence_sensitivity.run_evidence_sensitivity`: a compliant baseline is re-run through the real `evaluate_action` with exactly one of its nine verified records removed, downgraded, or aged past the freshness window. Every cell reports the classification actually returned and the reason codes it raised, and the trailing column confirms the gate named only the degraded dimension. Conjunctive behavior is a property of the local gate — not evidence that a verified record is true, that these are the right nine dimensions, or that any real intake was reviewed.](../../output/figures/evidence_gate_sensitivity.png){#fig:evidence-gate-sensitivity width=95%}
 
-![One convenient word cannot reach an ALL-mode exemption. Trigger-semantics probe computed by `red_line.analysis.trigger_semantics.run_trigger_semantics`: every typed exemption is run through the real `evaluate_action` twice, once declaring a single trigger token beside an anchor from its own line's coverage scope and once declaring the whole trigger set. ANY-mode rows match on every single token; ALL-mode rows match on none and clear their line only when every trigger token is present. A matched trigger is a declaration and never proof — the typed evidence must still be verified, and the plate reports match semantics rather than whether a declaration describes the work honestly.](../../output/figures/exemption_trigger_semantics.png){#fig:exemption-trigger-semantics width=95%}
+![One convenient word cannot reach an ALL-mode exemption. Trigger-semantics probe computed by `red_line.analysis.trigger_semantics.run_trigger_semantics`: every typed exemption is run through the real `evaluate_action` twice, once declaring a single trigger token beside an anchor from its own line's coverage scope and once declaring the whole trigger set. A single reserved deployment-tier token runs at its matching tier; a trigger set naming incompatible reserved tiers is shown as an explicit TIER CONFLICT instead of a classification. ANY-mode rows match on every single token; ALL-mode rows match on none and clear their line only when every trigger token is present. A matched trigger is a declaration and never proof — the typed evidence must still be verified, and the plate reports match semantics rather than whether a declaration describes the work honestly.](../../output/figures/exemption_trigger_semantics.png){#fig:exemption-trigger-semantics width=95%}
 
 ## What the formalism does not establish
 

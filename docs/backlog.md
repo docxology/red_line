@@ -1,8 +1,10 @@
 # Red Line — open release backlog
 
-This file contains only work that remains open after the private hardening and
-release-preflight pass. The current private release gate is recorded in
-`output/reports/release_manifest.json`.
+This file contains only work that remains open after the earlier hardening and
+release-preflight pass. Release evidence is a generated local artifact, not a
+committed snapshot: `scripts/build_release_manifest.py` writes
+`output/reports/release_manifest.json` under the gitignored `output/` tree, and
+`scripts/quality_gate.py --render` runs the strict gate.
 
 ## P1 — author-controlled candidate lifecycle
 
@@ -43,8 +45,10 @@ The six candidates remain explicitly non-adopted in
 Successive passes through 2026-07-27 — the analysis expansion, the hardening
 pass, the thin-orchestrator split, the substitution audit, the legibility and
 composition pass, and the script-CLI fail-closed pass below — moved the tested
-tree to 765 tests with sixteen generated figures. The release evidence must
-describe that current tree, not an earlier snapshot.
+tree past the earlier snapshot; the figure set has since grown to eighteen
+generated figures. The checked records below describe the 2026-07-29 tree, not
+the current tree. Current release evidence must be regenerated for the current
+tree rather than read as a snapshot.
 
 - [x] Strict release evidence regenerated (2026-07-29): with the sidecar
   window committed path-selectively, the full engine core pipeline run for

@@ -32,12 +32,19 @@ from red_line.analysis.evidence_sensitivity import PERTURBATIONS, run_evidence_s
 from red_line.analysis.trigger_semantics import run_trigger_semantics
 from red_line.figures.plates_analysis import (
     blocking_signature,
+    conservative_verdict,
     evidence_gate_sensitivity,
     exemption_trigger_semantics,
 )
 from red_line.figures.registry import GENERATORS
 from red_line.figures.text import FIGURE_TEXT
-from red_line.model import AssessmentReasonCode, EvidenceKind, Exemption, ExemptionMatchMode
+from red_line.model import (
+    AssessmentReasonCode,
+    Classification,
+    EvidenceKind,
+    Exemption,
+    ExemptionMatchMode,
+)
 from red_line.registry import PERSONAL_RED_LINES
 
 _TEXT_RE = re.compile(r'<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)</text>')
@@ -176,17 +183,24 @@ def test_trigger_plate_cells_report_the_executed_match_counts_and_verdicts() -> 
         assert f"all {len(row.trigger_scope)} match" in texts
         assert row.match_mode.upper() in texts
     assert "NON-COMPLIANT" in texts, "the ALL-mode single-token rows must read as blocks"
+    assert "TIER CONFLICT" in texts, "the incompatible tier-token probe must not render as a verdict"
+    assert "MIXED · COMPLIANT" not in texts
 
 
 def test_trigger_plate_summary_reproduces_the_executed_counts() -> None:
     report = run_trigger_semantics()
     consistent = sum(1 for row in report.rows if row.mode_consistent)
+    texts = _texts(exemption_trigger_semantics())
 
     assert (
         f"{len(report.rows)} typed exemptions · {report.any_mode_count} ANY · "
-        f"{report.all_mode_count} ALL · {report.evaluation_count} executed evaluate_action runs "
-        f"· rows behaving as their mode requires: {consistent} of {len(report.rows)}"
-        in _texts(exemption_trigger_semantics())
+        f"{report.all_mode_count} ALL · {consistent} of {len(report.rows)} rows behave as "
+        "their mode requires" in texts
+    )
+    assert (
+        f"{report.evaluation_count} executed evaluate_action runs · "
+        f"{report.tier_conflict_count} non-combinable tier-token probe reported as TIER "
+        "CONFLICT without evaluation" in texts
     )
 
 
@@ -219,6 +233,45 @@ def test_trigger_plate_follows_a_relabeled_exemption_mode() -> None:
     row = next(entry for entry in after.rows if entry.exemption_id == target.id)
     assert f"{row.single_match_count} of {len(row.trigger_scope)} match" in planted_svg
     assert row.single_match_count == len(row.trigger_scope)
+
+
+def test_conservative_verdict_never_ranks_compliant_over_a_stop_or_finding() -> None:
+    assert (
+        conservative_verdict({Classification.COMPLIANT, Classification.INSUFFICIENT_INFORMATION})
+        is Classification.INSUFFICIENT_INFORMATION
+    )
+    assert (
+        conservative_verdict({Classification.COMPLIANT, Classification.NON_COMPLIANT})
+        is Classification.NON_COMPLIANT
+    )
+    assert conservative_verdict({Classification.OUTSIDE_SCOPE, Classification.COMPLIANT}) is (
+        Classification.OUTSIDE_SCOPE
+    )
+    with pytest.raises(ValueError, match="at least one verdict"):
+        conservative_verdict(set())
+
+
+def test_trigger_plate_never_ranks_a_compliant_mixed_cell_over_a_block() -> None:
+    """Positive control: a mixed ANY column must pick the blocking outcome."""
+
+    line = next(entry for entry in PERSONAL_RED_LINES if entry.id == "cogsec-integrity")
+    mixed = Exemption(
+        id="planted-mixed-outcome",
+        description="Planted probe with one compliant and one blocking token",
+        trigger_scope=frozenset({"education", "targeting"}),
+        required_evidence=frozenset({EvidenceKind.PURPOSE}),
+        match_mode=ExemptionMatchMode.ANY,
+    )
+    planted = _registry_with(line.id, exemptions=line.exemptions + (mixed,))
+    row = next(entry for entry in run_trigger_semantics(planted).rows if entry.exemption_id == mixed.id)
+    texts = _texts(exemption_trigger_semantics(planted))
+
+    assert {probe.reached for probe in row.singles} == {
+        Classification.COMPLIANT,
+        Classification.NON_COMPLIANT,
+    }
+    assert "MIXED · NON-COMPLIANT" in texts
+    assert "MIXED · COMPLIANT" not in texts
 
 
 def test_trigger_plate_follows_an_added_all_mode_exemption() -> None:

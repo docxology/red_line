@@ -112,6 +112,7 @@ def _stage_binding_tree(tmp_path: Path) -> None:
     for relative in (
         "docs/manuscript/09_red_lines.md",
         "docs/manuscript/config.yaml",
+        "docs/PROPOSED_RED_LINES.md",
         "README.md",
         "CITATION.cff",
         "pyproject.toml",
@@ -132,6 +133,17 @@ def test_release_bindings_detect_beacon_version_drift(tmp_path: Path):
     )
 
     assert validate_release_bindings(tmp_path) == [f"beacon: version {__version__} is not bound"]
+
+
+def test_release_bindings_detect_proposed_red_lines_version_drift(tmp_path: Path):
+    _stage_binding_tree(tmp_path)
+    proposals = tmp_path / "docs" / "PROPOSED_RED_LINES.md"
+    proposals.write_text(
+        proposals.read_text(encoding="utf-8").replace(f"in version `{__version__}`", "in version `0.0.0`"),
+        encoding="utf-8",
+    )
+
+    assert validate_release_bindings(tmp_path) == [f"PROPOSED_RED_LINES: version {__version__} is not bound"]
 
 
 def test_maintained_surfaces_do_not_understate_runtime_io():

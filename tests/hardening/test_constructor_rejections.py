@@ -203,13 +203,19 @@ class TestOversightRejections:
         ("overrides", "exc"),
         [
             ({"period": "   "}, ValueError),
+            ({"period": "2026\ud800"}, ValueError),
             ({"total": -1}, ValueError),
             ({"total": "3"}, ValueError),
+            ({"total": True}, ValueError),
             ({"by_classification": [("compliant", 1)]}, TypeError),
             ({"by_classification": {"compliant": -1}}, TypeError),
+            ({"by_classification": {"compliant": True}}, TypeError),
             ({"by_classification": {1: 2}}, TypeError),
+            ({"by_classification": {"compliant\ud800": 1}}, ValueError),
             ({"authorizations": -1}, ValueError),
+            ({"authorizations": True}, ValueError),
             ({"blocked": -1}, ValueError),
+            ({"blocked": True}, ValueError),
         ],
     )
     def test_transparency_report_rejects(self, overrides, exc):

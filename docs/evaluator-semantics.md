@@ -22,7 +22,9 @@ record is true, prevent execution, or create an external authority.
 `SELF_ASSERTED`, `UNVERIFIED`, or `CONTRADICTED` record cannot satisfy the gate.
 Verified records older than the 180-day review window, or dated in the future,
 are stale and likewise block until refreshed. The evaluator accepts an explicit
-review date so this freshness rule can be tested reproducibly.
+review date so this freshness rule can be tested reproducibly. A review date
+passed as a string must be an ASCII `YYYY-MM-DD` calendar date, and a
+`datetime` is rejected where a plain `date` is required.
 
 The evidence status is epistemic bookkeeping, not truth adjudication. A
 verified record means that a reviewable source or artifact was identified; it
@@ -93,8 +95,9 @@ and stop or mark contradictory capability evidence `CONTRADICTED` when it fails.
 
 `ActionContext.evidence_gate(date)` centralizes missing, unresolved, stale and
 unknown evidence. `complete()` uses today when its date is omitted, matching
-`evaluate_action`. Every stale or contradicted duplicate blocks; there is no
-automatic supersession. `Exemption.applicable(scope, context, date)` and
+`evaluate_action`. Date-taking methods reject a `datetime` instead of treating
+it as a `date` subclass. Every stale or contradicted duplicate blocks; there is
+no automatic supersession. `Exemption.applicable(scope, context, date)` and
 `RedLine.applicable_exemptions` require an explicit date and the full context
 gate. These are context-evidence predicates: they cannot validate a proposed
 action's unknown scope, ambiguity or tier consistency because they do not take

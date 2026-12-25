@@ -48,7 +48,7 @@ destruction."
   quietly outgrow what the instrument was allowed to say.
   `envelope_matches_finding` is the archived-pair read-back check.
 
-**Deferred (stated in TODO):** manuscript formalism definitions for the
+**Deferred (recorded in the release backlog):** manuscript formalism definitions for the
 canonical report and the envelope await the next manuscript window, because
 formal edits require a re-render and manifest pass, and this repository's
 formalism bindings reject hand-written formal claims that no gate executed.
@@ -75,7 +75,7 @@ tests proven to bite via planted drifts, with the claim ledger and the
 fourteen suite-inventory sites moved (868 -> 870). Strict release evidence
 went green for the first time under the engine-pipeline-last-then-strict
 sequence; `quality_gate.py --render` as a single command remains
-self-defeating in its current step order (TODO records the measurement and
-the fix's scope). The skill descriptor gained the envelope surface. The
+self-defeating in its current step order (the release backlog records the
+measurement and the fix's scope). The skill descriptor gained the envelope surface. The
 companion register now exists and accepted this line's actually-exported
 envelope unmodified.

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
@@ -144,6 +144,8 @@ def test_stale_duplicate_evidence_blocks_even_with_a_fresh_duplicate():
     )
     assert result.classification is Classification.INSUFFICIENT_INFORMATION
     assert EvidenceKind.PURPOSE in result.stale_evidence
+
+
 def test_review_tier_tokens_cannot_supply_oversight():
     from red_line import AssessmentReasonCode, Classification, DeploymentTier, evaluate_action
     from tests.helpers import action
@@ -164,7 +166,9 @@ def test_review_correct_tier_redundancy_and_resolved_hard_block():
         bare = evaluate_action(action("release", frozenset({"model_release"}), tier=tier))
         redundant = evaluate_action(action("release", frozenset({"model_release", tier.value}), tier=tier))
         assert (bare.classification, bare.implicated, bare.reason_codes) == (
-            redundant.classification, redundant.implicated, redundant.reason_codes
+            redundant.classification,
+            redundant.implicated,
+            redundant.reason_codes,
         )
         assert bare.classification is (
             Classification.NON_COMPLIANT if tier is DeploymentTier.AIR_GAPPED else Classification.COMPLIANT
@@ -220,5 +224,31 @@ def test_generic_intake_is_not_exemption_specific_proof():
         assert evaluate_action(misleading).classification is Classification.COMPLIANT
         evidence = misleading.context.evidence
         contradiction = replace(evidence[-1], status=EvidenceStatus.CONTRADICTED)
-        stopped = replace(misleading, context=replace(misleading.context, evidence=evidence + (contradiction,)))
+        stopped = replace(
+            misleading, context=replace(misleading.context, evidence=evidence + (contradiction,))
+        )
         assert evaluate_action(stopped).classification is Classification.INSUFFICIENT_INFORMATION
+
+
+@pytest.mark.parametrize(
+    "bad_date",
+    [
+        "20260715",
+        "2026-7-15",
+        "2026-W29-3",
+        "2026-07-15T00:00:00",
+        "\uff12\uff10\uff12\uff16-07-15",
+    ],
+)
+def test_evaluate_action_requires_canonical_ascii_review_dates(bad_date):
+    act = make_action("teaching materials", frozenset({"teaching"}))
+    with pytest.raises(ValueError, match="ASCII YYYY-MM-DD"):
+        evaluate_action(act, as_of=bad_date)
+
+
+def test_evaluate_action_rejects_datetime_as_of_explicitly():
+    act = make_action("teaching materials", frozenset({"teaching"}))
+    with pytest.raises(TypeError, match="datetime"):
+        evaluate_action(act, as_of=datetime(2026, 7, 15, 12, 0))
+    with pytest.raises(TypeError, match="ISO date string"):
+        evaluate_action(act, as_of=20260715)

@@ -77,6 +77,7 @@ def _copy_release_tree(destination_root: Path) -> None:
         "pyproject.toml",
         "docs/manuscript/09_red_lines.md",
         "docs/manuscript/config.yaml",
+        "docs/PROPOSED_RED_LINES.md",
         ".agents/skills/personal-red-lines/SKILL.md",
         "tests/fixtures/canary_committed.json",
     ):
@@ -190,7 +191,9 @@ def test_validate_source_claims_reports_structural_errors(tmp_path: Path):
         "@article{dup,\n  url = {https://expected.example}\n}\n"
         "@article{known,\n  title = {Known without URL}\n}\n",
     )
-    _write(tmp_path / "docs" / "manuscript" / "01_text.md", "Cites @dup, @known, @unknown, and @fig:ignore.\n")
+    _write(
+        tmp_path / "docs" / "manuscript" / "01_text.md", "Cites @dup, @known, @unknown, and @fig:ignore.\n"
+    )
     _write(tmp_path / "docs" / "research-method.md", "\n")
     errors = validate_source_claims(tmp_path)
     assert "source ledger schema_version must be 1.0" in errors

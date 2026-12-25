@@ -25,13 +25,12 @@ that the lexical scope tokens describe a real capability truthfully.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
 from itertools import combinations
 
 from ..evaluation import evaluate_action
 from ..model import Classification, DeploymentTier, ProposedAction, RedLine
 from ..registry import PERSONAL_RED_LINES
-from ..model.red_line import normalize_scope, SCOPE_ALIASES
+from ..model.red_line import _parse_ascii_iso_date, normalize_scope, SCOPE_ALIASES
 from .outcome_coverage import BATTERY_AS_OF, _verified_context
 
 #: Deployment tiers ordered by descending retained oversight. The sweep runs
@@ -182,9 +181,7 @@ class CombinationReport:
 
 
 def _validate_sweep(lines: tuple[RedLine, ...], as_of: str) -> None:
-    if not isinstance(as_of, str):
-        raise TypeError("as_of must be an ISO date string")
-    date.fromisoformat(as_of)
+    _parse_ascii_iso_date(as_of, label="as_of")
     if not isinstance(lines, (tuple, list)):
         raise TypeError("lines must be a tuple or list of RedLine values")
     if any(not isinstance(line, RedLine) for line in lines):

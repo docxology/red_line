@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 import re
 
 from .enums import AssessmentReasonCode, Classification, DeploymentTier, EvidenceKind, EvidenceStatus
@@ -17,6 +17,16 @@ _MISSING_VALUES = frozenset({"", "unknown", "unspecified", "tbd", "unclear"})
 _SENSITIVE_REFERENCE_MARKERS = frozenset({"password=", "token=", "secret=", "bearer "})
 _RAW_SECRET_KEY = re.compile(r"(?:^|[^a-z0-9])sk-[a-z0-9_-]{12,}", re.IGNORECASE)
 _RAW_PERSONAL_REFERENCE = re.compile(r"(?:\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|\b\d{3}-\d{2}-\d{4}\b)")
+
+
+def _require_as_of_date(value: object) -> date:
+    """Require a plain ``date``; ``datetime`` is a ``date`` subclass but not a review date."""
+
+    if isinstance(value, datetime):
+        raise TypeError("as_of must be a date, not a datetime")
+    if not isinstance(value, date):
+        raise TypeError("as_of must be a date")
+    return value
 
 
 @dataclass(frozen=True)
@@ -39,9 +49,9 @@ class EvidenceRecord:
         _require_scalar_strings((self.reference, self.summary, self.recorded_on))
         if not self.reference.strip() or not self.summary.strip():
             raise ValueError("evidence reference and summary are required")
-        if any(marker in self.reference.casefold() for marker in _SENSITIVE_REFERENCE_MARKERS) or _RAW_SECRET_KEY.search(
-            self.reference
-        ):
+        if any(
+            marker in self.reference.casefold() for marker in _SENSITIVE_REFERENCE_MARKERS
+        ) or _RAW_SECRET_KEY.search(self.reference):
             raise ValueError("evidence references must not contain raw secret material")
         if _RAW_PERSONAL_REFERENCE.search(self.reference):
             raise ValueError("evidence references must not contain raw personal identifiers")
@@ -53,8 +63,7 @@ class EvidenceRecord:
     def is_stale(self, as_of: date, max_age_days: int = DEFAULT_EVIDENCE_MAX_AGE_DAYS) -> bool:
         """Return whether this record is future-dated or older than the review window."""
 
-        if not isinstance(as_of, date):
-            raise TypeError("as_of must be a date")
+        as_of = _require_as_of_date(as_of)
         if not isinstance(max_age_days, int) or isinstance(max_age_days, bool) or max_age_days < 0:
             raise ValueError("max_age_days must be a non-negative integer")
         recorded = date.fromisoformat(self.recorded_on)
@@ -147,8 +156,8 @@ class ActionContext:
     ) -> bool:
         if not isinstance(kind, EvidenceKind):
             raise TypeError("evidence kind must use the declared enum")
-        if as_of is not None and not isinstance(as_of, date):
-            raise TypeError("as_of must be a date")
+        if as_of is not None:
+            as_of = _require_as_of_date(as_of)
         return any(
             record.status is EvidenceStatus.VERIFIED
             and (as_of is None or not record.is_stale(as_of, max_age_days))
@@ -160,8 +169,8 @@ class ActionContext:
         as_of: date | None = None,
         max_age_days: int = DEFAULT_EVIDENCE_MAX_AGE_DAYS,
     ) -> tuple[EvidenceKind, ...]:
-        if as_of is not None and not isinstance(as_of, date):
-            raise TypeError("as_of must be a date")
+        if as_of is not None:
+            as_of = _require_as_of_date(as_of)
         missing: list[EvidenceKind] = []
         for kind, value in self.values().items():
             normalized = value.strip().casefold() if isinstance(value, str) else ""
@@ -174,8 +183,7 @@ class ActionContext:
         as_of: date,
         max_age_days: int = DEFAULT_EVIDENCE_MAX_AGE_DAYS,
     ) -> tuple[EvidenceKind, ...]:
-        if not isinstance(as_of, date):
-            raise TypeError("as_of must be a date")
+        as_of = _require_as_of_date(as_of)
         return tuple(
             kind
             for kind in REQUIRED_EVIDENCE_KINDS
@@ -208,15 +216,19 @@ class ActionContext:
     def evidence_gate(self, as_of: date) -> EvidenceGate:
         """Evaluate evidence readiness at a required date, preserving all duplicate history."""
 
+        as_of = _require_as_of_date(as_of)
         return EvidenceGate(
-            self.missing_fields(as_of), self.unresolved_evidence(as_of),
-            self.stale_evidence(as_of), self.unknowns,
+            self.missing_fields(as_of),
+            self.unresolved_evidence(as_of),
+            self.stale_evidence(as_of),
+            self.unknowns,
         )
 
     def complete(self, as_of: date | None = None) -> bool:
         """Evidence readiness at ``as_of`` (today when omitted), also used by the evaluator."""
 
-        return self.evidence_gate(date.today() if as_of is None else as_of).ready
+        review_date = date.today() if as_of is None else _require_as_of_date(as_of)
+        return self.evidence_gate(review_date).ready
 
 
 @dataclass(frozen=True)

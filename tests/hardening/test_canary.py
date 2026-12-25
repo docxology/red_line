@@ -26,12 +26,18 @@ class TestCanaryStatementValidation:
         ("overrides", "exc"),
         [
             ({"statement": "   "}, ValueError),
+            ({"statement": "attestation\ud800"}, ValueError),
             ({"issued_on": 20260715}, TypeError),
             ({"issued_on": "July 15"}, ValueError),
             ({"registry_digest": "beef"}, ValueError),
             ({"registry_digest": ("a" * 64).upper()}, ValueError),
             ({"line_ids": "a-line"}, TypeError),
             ({"line_ids": ("  ",), "line_digests": ()}, ValueError),
+            ({"line_ids": ("a-line\ud800",), "line_digests": ()}, ValueError),
+            (
+                {"line_ids": ("a\ud800",), "line_digests": (("a\ud800", "strong", SHA_A),)},
+                ValueError,
+            ),
             ({"line_ids": ("a", "a"), "line_digests": ()}, ValueError),
             ({"line_digests": "digest"}, TypeError),
             ({"line_digests": (("a-line", "strong"),)}, ValueError),
@@ -63,6 +69,10 @@ class TestCanaryStatementValidation:
     def test_issue_canary_rejects_blank_statement(self):
         with pytest.raises(ValueError):
             issue_canary("2026-07-15", statement="   ")
+
+    def test_issue_canary_rejects_non_scalar_statement(self):
+        with pytest.raises(ValueError, match="Unicode scalar"):
+            issue_canary("2026-07-15", statement="attestation\ud800")
 
 
 class TestCanaryVerificationFailClosed:

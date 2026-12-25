@@ -17,7 +17,6 @@ that any real engagement was safe, lawful, or correctly described, and a
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
 
 from ..evaluation import evaluate_action
 from ..model import (
@@ -31,6 +30,7 @@ from ..model import (
     ProposedAction,
     RedLine,
 )
+from ..model.red_line import _parse_ascii_iso_date
 from ..registry import PERSONAL_RED_LINES
 
 #: Fixed review date for the canonical battery. Matching the registry's
@@ -229,9 +229,7 @@ def run_outcome_coverage(
     battery date rather than today so repeated runs are byte-identical.
     """
 
-    if not isinstance(as_of, str):
-        raise TypeError("as_of must be an ISO date string")
-    date.fromisoformat(as_of)  # fail closed on malformed review dates
+    _parse_ascii_iso_date(as_of, label="as_of")
     cases = canonical_battery() if battery is None else battery
     for case in cases:
         if not isinstance(case, CoverageCase):

@@ -61,8 +61,11 @@ The current [Line Set declaration](https://github.com/docxology/line_set) owns
 membership. Copper records dimensioned finite resource use, outstanding
 commitments, and attributed burdens; Iron compares recorded recovery exercises
 with scenario-specific targets. Neither grants permission or compensates for a
-Red refusal. Violet, Copper, and Iron have access-controlled sources; declaration
-does not guarantee installation or access. The reader `line_set` and Witness
+Red refusal. Violet, Copper, and Iron have public sources
+([violet_line](https://github.com/docxology/violet_line),
+[copper_line](https://github.com/docxology/copper_line), and
+[iron_line](https://github.com/docxology/iron_line)); declaration does not
+guarantee installation or operation. The reader `line_set` and Witness
 Register are companions, not colors. The reader adds no substantive instrument,
 and Red Line does not import, depend on, or defer to it.
 

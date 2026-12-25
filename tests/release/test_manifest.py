@@ -45,6 +45,12 @@ def _report(path: Path, payload: object) -> Path:
 
 
 class TestCandidateLedger:
+    def _stage_valid_ledger(self, tmp_path):
+        for relative in ("data/proposed_red_lines.json", "docs/PROPOSED_RED_LINES.md"):
+            destination = tmp_path / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / relative, destination)
+
     def test_absent_ledger_reports_none_and_fails_closed(self, tmp_path):
         assert candidate_ledger(tmp_path) is None
         result = candidate_validation(tmp_path)
@@ -52,10 +58,7 @@ class TestCandidateLedger:
         assert result["errors"] == ["candidate ledger is missing"]
 
     def test_present_ledger_is_bound_by_path_and_digest(self, tmp_path):
-        ledger = tmp_path / "data" / "proposed_red_lines.json"
-        ledger.parent.mkdir()
-        ledger.write_text("{}\n", encoding="utf-8")
-
+        self._stage_valid_ledger(tmp_path)
         bound = candidate_ledger(tmp_path)
         assert bound == {"path": "data/proposed_red_lines.json", "sha256": bound["sha256"]}
         assert len(bound["sha256"]) == 64
@@ -64,6 +67,36 @@ class TestCandidateLedger:
         assert result["passed"] is True
         assert result["errors"] == []
         assert result["path"] == "data/proposed_red_lines.json"
+
+    def test_corrupted_author_decision_fails_closed(self, tmp_path):
+        self._stage_valid_ledger(tmp_path)
+        ledger = tmp_path / "data" / "proposed_red_lines.json"
+        payload = json.loads(ledger.read_text(encoding="utf-8"))
+        payload["candidates"][0]["author_decision"] = "assented"
+        ledger.write_text(json.dumps(payload), encoding="utf-8")
+
+        result = candidate_validation(tmp_path)
+        assert result["passed"] is False
+        assert any("author_decision must remain no_assent_recorded" in error for error in result["errors"])
+
+    def test_corrupted_registry_effect_fails_closed(self, tmp_path):
+        self._stage_valid_ledger(tmp_path)
+        ledger = tmp_path / "data" / "proposed_red_lines.json"
+        payload = json.loads(ledger.read_text(encoding="utf-8"))
+        payload["registry_effect"] = "adopted"
+        ledger.write_text(json.dumps(payload), encoding="utf-8")
+
+        result = candidate_validation(tmp_path)
+        assert result["passed"] is False
+        assert "candidate ledger must declare registry_effect=none" in result["errors"]
+
+    def test_non_object_ledger_fails_closed(self, tmp_path):
+        self._stage_valid_ledger(tmp_path)
+        (tmp_path / "data" / "proposed_red_lines.json").write_text("[]\n", encoding="utf-8")
+
+        result = candidate_validation(tmp_path)
+        assert result["passed"] is False
+        assert result["errors"] == ["candidate ledger must be a JSON object"]
 
 
 class TestTemplateValidation:
@@ -281,8 +314,12 @@ class TestBuildManifest:
         for name in native:
             _report(reports / name, {})
         primary = (
-            "data/release_inputs.json", "pdf/red_line.pdf", "web/index.html",
-            "figures/registry.json", "figures/plate.svg", "figures/plate.png",
+            "data/release_inputs.json",
+            "pdf/red_line.pdf",
+            "web/index.html",
+            "figures/registry.json",
+            "figures/plate.svg",
+            "figures/plate.png",
         )
         for name in primary:
             path = root / "output" / name
@@ -309,6 +346,20 @@ class TestBuildManifest:
             path.write_bytes(original)
         _report(reports / "validation_report.json", {"summary": {"all_passed": False}})
         assert build_manifest(root, **options)["validation_results"]["template_output"]["passed"] is False
+
+    def test_build_manifest_fails_closed_on_a_corrupted_candidate_ledger(self, tmp_path):
+        root = tmp_path / "red_line"
+        shutil.copytree(ROOT, root, ignore=_IGNORE_GENERATED, symlinks=True)
+        ledger = root / "data" / "proposed_red_lines.json"
+        payload = json.loads(ledger.read_text(encoding="utf-8"))
+        payload["registry_effect"] = "adopted"
+        ledger.write_text(json.dumps(payload), encoding="utf-8")
+
+        manifest = build_manifest(root, as_of="2026-11-07", render_timestamp="2026-11-07T00:00:00Z")
+        result = manifest["validation_results"]["candidate_ledger"]
+        assert result["passed"] is False
+        assert "candidate ledger must declare registry_effect=none" in result["errors"]
+        assert release_ready(manifest, strict=True) is False
 
     def test_manifest_records_absence_when_no_render_toolchain_is_beside_the_checkout(
         self, tmp_path, monkeypatch

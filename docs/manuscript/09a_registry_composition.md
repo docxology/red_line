@@ -101,7 +101,9 @@ Trigger scope and evidence are separate gates, and the difference is worth
 seeing rather than reading: [@prop:trigger-mode] and
 [@fig:exemption-trigger-semantics] probe every exemption with one trigger token
 and then with all of them, and the three `ALL`-mode rows stay blocked until
-every token is declared.
+every token is declared. A single reserved deployment-tier token probe runs at
+its matching tier; declaring both `hosted` and `connected` is non-combinable
+and shown as an explicit tier conflict.
 
 The floor of two is the registry's most important structural property, so it
 is checked rather than assumed. `unevidenced_exemptions` returns every matrix

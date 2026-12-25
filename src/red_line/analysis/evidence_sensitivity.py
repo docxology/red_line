@@ -51,6 +51,7 @@ from ..model import (
     RedLine,
 )
 from ..model.action import DEFAULT_EVIDENCE_MAX_AGE_DAYS
+from ..model.red_line import _parse_ascii_iso_date
 from ..registry import PERSONAL_RED_LINES
 from .outcome_coverage import BATTERY_AS_OF, _verified_context
 
@@ -189,9 +190,7 @@ def run_evidence_sensitivity(
     report whose zeros mean the opposite of what they appear to mean.
     """
 
-    if not isinstance(as_of, str):
-        raise TypeError("as_of must be an ISO date string")
-    review_date = date.fromisoformat(as_of)  # fail closed on malformed dates
+    review_date = _parse_ascii_iso_date(as_of, label="as_of")
     if not isinstance(lines, (tuple, list)):
         raise TypeError("lines must be a tuple or list of RedLine values")
     for line in lines:

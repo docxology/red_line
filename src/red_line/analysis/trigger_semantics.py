@@ -33,7 +33,6 @@ line until its typed evidence requirements are verified.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
 
 from ..evaluation import evaluate_action
 from ..model import (
@@ -44,14 +43,31 @@ from ..model import (
     ProposedAction,
     RedLine,
 )
-from ..model.red_line import normalize_scope
+from ..model.red_line import _parse_ascii_iso_date, normalize_scope
 from ..registry import PERSONAL_RED_LINES
 from .outcome_coverage import BATTERY_AS_OF, _verified_context
 from .registry_metrics import scope_token_membership
 
-#: Tier every probe runs at. Held fixed at the most-oversight tier so a tier
-#: floor never becomes the reason a row's verdict changed.
+#: Default tier for probes that declare no reserved deployment-tier token.
+#: Held fixed at the most-oversight tier so a tier floor never becomes the
+#: reason a row's verdict changed.
 PROBE_TIER: DeploymentTier = DeploymentTier.HOSTED
+
+#: Reserved deployment-tier tokens. A probe that names one runs at that tier;
+#: a probe naming two incompatible tiers is non-combinable and is reported as
+#: an explicit tier conflict instead of a classification.
+_RESERVED_TIER_TOKENS = frozenset(tier.value for tier in DeploymentTier)
+
+
+def _tier_for_scope(scope: frozenset[str]) -> DeploymentTier | None:
+    """Return the tier a probe evaluates at, or ``None`` for incompatible tiers."""
+
+    tier_tokens = scope & _RESERVED_TIER_TOKENS
+    if not tier_tokens:
+        return PROBE_TIER
+    if len(tier_tokens) == 1:
+        return DeploymentTier(next(iter(tier_tokens)))
+    return None
 
 
 def _anchor_for(line: RedLine, owners: dict[str, tuple[str, ...]]) -> tuple[str, bool]:
@@ -68,17 +84,27 @@ def _anchor_for(line: RedLine, owners: dict[str, tuple[str, ...]]) -> tuple[str,
 
 @dataclass(frozen=True)
 class TriggerProbe:
-    """One executed probe of one token subset against one exemption.
+    """One probe of one token subset against one exemption.
 
     Attributes:
         tokens: The trigger tokens declared alongside the anchor, sorted.
         matched: What :meth:`Exemption.matches` returned for those tokens.
-        reached: The classification the real evaluator returned.
+        tier: The tier the evaluator ran at, or ``None`` when the declared
+            scope names incompatible reserved deployment tiers.
+        reached: The classification the real evaluator returned, or ``None``
+            when the subset is non-combinable and was not evaluated.
     """
 
     tokens: tuple[str, ...]
     matched: bool
-    reached: Classification
+    tier: DeploymentTier | None
+    reached: Classification | None
+
+    @property
+    def tier_conflict(self) -> bool:
+        """True when the subset names incompatible reserved deployment tiers."""
+
+        return self.tier is None and self.reached is None
 
 
 @dataclass(frozen=True)
@@ -95,10 +121,12 @@ class TriggerRow:
         singles: One probe per trigger token declared alone.
         full: The probe declaring every trigger token at once.
         single_match_count: How many single-token probes the predicate matched.
-        mode_consistent: True when the row behaves as its mode requires — an
-            ``ANY`` row matches on every single token, an ``ALL`` row on none of
-            them when it has more than one token, and every row matches on the
-            full set.
+        mode_consistent: True when the row's structural predicate behaves as
+            its mode requires — an ``ANY`` row matches on every single token, an
+            ``ALL`` row on none of them when it has more than one token, and
+            every row matches on the full set. A ``full`` probe naming
+            incompatible deployment tiers remains structurally matched but is
+            reported as ``tier_conflict`` rather than evaluated.
     """
 
     line_id: str
@@ -119,11 +147,13 @@ class TriggerSemanticsReport:
 
     Attributes:
         as_of: ISO review date every evaluation used.
-        tier: The tier every probe ran at.
+        tier: Default tier for probes with no reserved deployment-tier token.
         rows: Per-exemption rows sorted by (line id, exemption id).
         any_mode_count: Rows whose exemption matches with ``ANY`` semantics.
         all_mode_count: Rows whose exemption requires ``ALL`` trigger tokens.
         evaluation_count: Real ``evaluate_action`` runs performed.
+        tier_conflict_count: Probes naming incompatible reserved tiers; not
+            evaluated and reported explicitly instead of as a classification.
         consistent: True when every row is mode-consistent and rows exist.
     """
 
@@ -133,6 +163,7 @@ class TriggerSemanticsReport:
     any_mode_count: int
     all_mode_count: int
     evaluation_count: int
+    tier_conflict_count: int
     consistent: bool
 
 
@@ -146,15 +177,21 @@ def _probe(
     """Run one token subset through both the predicate and the real evaluator."""
 
     declared = frozenset(tokens)
+    action_scope = frozenset({anchor}) | declared
+    tier = _tier_for_scope(normalize_scope(action_scope))
+    matched = exemption.matches(declared)
+    if tier is None:
+        return TriggerProbe(tokens=tuple(sorted(tokens)), matched=matched, tier=None, reached=None)
     action = ProposedAction(
         description=f"trigger-semantics probe for {exemption.id}",
-        scope=frozenset({anchor}) | declared,
+        scope=action_scope,
         context=_verified_context(as_of),
-        tier=PROBE_TIER,
+        tier=tier,
     )
     return TriggerProbe(
         tokens=tuple(sorted(tokens)),
-        matched=exemption.matches(declared),
+        matched=matched,
+        tier=tier,
         reached=evaluate_action(action, lines, as_of=as_of).classification,
     )
 
@@ -171,9 +208,7 @@ def run_trigger_semantics(
     ``mode_consistent`` False, never as a silent pass.
     """
 
-    if not isinstance(as_of, str):
-        raise TypeError("as_of must be an ISO date string")
-    date.fromisoformat(as_of)  # fail closed on malformed review dates
+    _parse_ascii_iso_date(as_of, label="as_of")
     if not isinstance(lines, (tuple, list)):
         raise TypeError("lines must be a tuple or list of RedLine values")
     for line in lines:
@@ -190,7 +225,7 @@ def run_trigger_semantics(
             trigger = tuple(sorted(normalize_scope(exemption.trigger_scope)))
             singles = tuple(_probe(exemption, anchor, (token,), registry, as_of) for token in trigger)
             full = _probe(exemption, anchor, trigger, registry, as_of)
-            evaluation_count += len(singles) + 1
+            evaluation_count += sum(1 for probe in (*singles, full) if not probe.tier_conflict)
             single_matches = sum(1 for probe in singles if probe.matched)
             if exemption.match_mode is ExemptionMatchMode.ALL:
                 expected_singles = len(trigger) if len(trigger) == 1 else 0
@@ -219,5 +254,8 @@ def run_trigger_semantics(
         any_mode_count=sum(1 for row in rows if row.match_mode == ExemptionMatchMode.ANY.value),
         all_mode_count=sum(1 for row in rows if row.match_mode == ExemptionMatchMode.ALL.value),
         evaluation_count=evaluation_count,
+        tier_conflict_count=sum(
+            1 for row in rows for probe in (*row.singles, row.full) if probe.tier_conflict
+        ),
         consistent=bool(rows) and all(row.mode_consistent for row in rows),
     )

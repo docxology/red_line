@@ -11,6 +11,7 @@ from red_line import PERSONAL_RED_LINES, __version__
 from red_line.canary import CanaryStatement, registry_hash, verify_canary
 from red_line.contracts import (
     validate_claim_register,
+    validate_proposed_red_lines,
     validate_release_bindings,
     validate_source_claims,
     validate_visual_bindings,
@@ -44,12 +45,13 @@ def candidate_ledger(root: Path) -> dict[str, str] | None:
 
 
 def candidate_validation(root: Path) -> dict:
-    """Report whether the candidate red-line ledger is present and digestible."""
+    """Report whether the candidate red-line ledger is present, valid, and digestible."""
 
     candidate = candidate_ledger(root)
     if candidate is None:
         return {"passed": False, "errors": ["candidate ledger is missing"]}
-    return {"passed": True, "errors": [], **candidate}
+    errors = validate_proposed_red_lines(root)
+    return {"passed": not errors, "errors": errors, **candidate}
 
 
 def template_validation(path: Path) -> dict:
@@ -142,9 +144,7 @@ def decidable_failures(manifest: dict) -> list[str]:
             continue
         if name == "release_bindings":
             remaining = [
-                error
-                for error in result.get("errors", ())
-                if not error.startswith(RENDERED_SURFACE_ERROR)
+                error for error in result.get("errors", ()) if not error.startswith(RENDERED_SURFACE_ERROR)
             ]
             if remaining:
                 failures.append(f"release_bindings: {remaining}")

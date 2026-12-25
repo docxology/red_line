@@ -107,7 +107,10 @@ remain independent, and the report-envelope schema is aligned by convention
 rather than dependency. Source availability is distinct from declaration.
 Copper's dimensioned resource accounting and Iron's recorded scenario-target
 recovery comparisons neither grant permission nor compensate for refusal.
-Violet, Copper, and Iron sources are access-controlled.
+Violet, Copper, and Iron sources are public:
+[`violet_line`](https://github.com/docxology/violet_line),
+[`copper_line`](https://github.com/docxology/copper_line), and
+[`iron_line`](https://github.com/docxology/iron_line).
 
 | Work | Role | Repository | DOI |
 | --- | --- | --- | --- |

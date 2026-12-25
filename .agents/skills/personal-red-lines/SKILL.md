@@ -193,7 +193,10 @@ Witness Register (<https://github.com/docxology/witness_register>) co-registers
 report envelopes without aggregating their native conclusions.
 Copper's dimensioned resource accounting and Iron's scenario-bound recorded
 recovery comparisons neither grant permission nor compensate for Red refusal.
-Violet, Copper, and Iron sources are access-controlled; membership is not access.
+Violet, Copper, and Iron sources are public:
+<https://github.com/docxology/violet_line>,
+<https://github.com/docxology/copper_line>, and
+<https://github.com/docxology/iron_line>; membership is not installation or access.
 
 ## Boundary
 

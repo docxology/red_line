@@ -23,6 +23,7 @@ from red_line.analysis.trigger_semantics import PROBE_TIER, _anchor_for, run_tri
 from red_line.model import (
     AssessmentReasonCode,
     Classification,
+    DeploymentTier,
     EvidenceKind,
     ExemptionMatchMode,
     RedLine,
@@ -165,7 +166,9 @@ def test_probe_covers_every_typed_exemption_in_a_deterministic_order():
     assert seen == sorted(seen)
     assert report.tier is PROBE_TIER
     assert report.any_mode_count + report.all_mode_count == len(report.rows)
-    assert report.evaluation_count == sum(len(row.trigger_scope) + 1 for row in report.rows)
+    probes = [probe for row in report.rows for probe in (*row.singles, row.full)]
+    assert report.evaluation_count == sum(1 for probe in probes if not probe.tier_conflict)
+    assert report.tier_conflict_count == sum(1 for probe in probes if probe.tier_conflict)
 
 
 def test_mode_semantics_hold_on_the_live_registry():
@@ -180,6 +183,11 @@ def test_mode_semantics_hold_on_the_live_registry():
         if row.match_mode == ExemptionMatchMode.ANY.value:
             assert row.single_match_count == len(row.trigger_scope)
             assert all(probe.matched for probe in row.singles)
+            assert all(probe.reached is Classification.COMPLIANT for probe in row.singles)
+            if row.full.tier_conflict:
+                assert row.full.reached is None
+            else:
+                assert row.full.reached is Classification.COMPLIANT
         else:
             assert len(row.trigger_scope) >= 2
             assert row.single_match_count == 0
@@ -195,7 +203,36 @@ def test_all_mode_rows_are_blocked_on_one_token_and_clear_on_the_full_set():
     assert all_rows, "the registry declares no ALL-mode exemption; this check would be vacuous"
     for row in all_rows:
         assert {probe.reached for probe in row.singles} == {Classification.NON_COMPLIANT}
+        assert not row.full.tier_conflict
         assert row.full.reached is Classification.COMPLIANT
+
+
+def test_reserved_tier_triggers_run_at_matching_tier_and_conflict_explicitly():
+    """Reserved tier tokens are not probed at a conflicting fixed tier.
+
+    ``retained-oversight`` triggers on the deployment tiers ``hosted`` and
+    ``connected``. Each single token runs at its matching tier and narrows its
+    line; declaring both at once names incompatible tiers, so it is recorded as
+    a non-combinable tier conflict rather than an intake stop.
+    """
+
+    report = run_trigger_semantics()
+    row = next(entry for entry in report.rows if entry.exemption_id == "retained-oversight")
+    by_tokens = {probe.tokens: probe for probe in row.singles}
+
+    assert set(by_tokens) == {("connected",), ("hosted",)}
+    assert by_tokens[("hosted",)].tier is DeploymentTier.HOSTED
+    assert by_tokens[("connected",)].tier is DeploymentTier.CONNECTED
+    assert {probe.reached for probe in row.singles} == {Classification.COMPLIANT}
+    assert row.full.tokens == ("connected", "hosted")
+    assert row.full.matched
+    assert row.full.tier_conflict
+    assert row.full.tier is None
+    assert row.full.reached is None
+    assert report.tier_conflict_count == 1
+    assert Classification.INSUFFICIENT_INFORMATION not in {
+        probe.reached for probe in (*row.singles, row.full)
+    }
 
 
 def test_every_anchor_belongs_to_its_own_line_and_is_unshared_when_possible():
@@ -263,6 +300,10 @@ def test_probe_detects_a_mode_that_stopped_behaving_like_its_label():
 def test_probe_rejects_a_malformed_review_date_and_a_non_red_line():
     with pytest.raises(ValueError):
         run_trigger_semantics(as_of="not-a-date")
+    with pytest.raises(ValueError):
+        run_trigger_semantics(as_of="2026-W29-3")
+    with pytest.raises(ValueError):
+        run_trigger_semantics(as_of="20260715")
     with pytest.raises(TypeError, match="ISO date string"):
         run_trigger_semantics(as_of=None)
     with pytest.raises(TypeError, match="tuple or list"):

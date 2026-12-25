@@ -34,6 +34,7 @@ from datetime import date
 import re
 
 from ..model import RedLine, Severity
+from ..model.red_line import _require_scalar_strings
 from ..registry import PERSONAL_RED_LINES
 from .hashing import line_digest, registry_hash
 from .verification import detect_line_removal
@@ -71,16 +72,21 @@ class CanaryStatement:
             raise ValueError("canary statement text is required")
         if not isinstance(self.issued_on, str):
             raise TypeError("canary issued_on must be an ISO date string")
+        _require_scalar_strings((self.statement, self.issued_on))
         try:
             date.fromisoformat(self.issued_on)
         except ValueError as exc:
             raise ValueError("canary issued_on must be an ISO date") from exc
-        if not isinstance(self.registry_digest, str) or not _SHA256.fullmatch(self.registry_digest):
+        if not isinstance(self.registry_digest, str):
+            raise ValueError("canary registry_digest must be a lowercase SHA-256 hex digest")
+        _require_scalar_strings((self.registry_digest,))
+        if not _SHA256.fullmatch(self.registry_digest):
             raise ValueError("canary registry_digest must be a lowercase SHA-256 hex digest")
         if not isinstance(self.line_ids, (tuple, list)):
             raise TypeError("canary line_ids must be a tuple or list")
         if any(not isinstance(line_id, str) or not line_id.strip() for line_id in self.line_ids):
             raise ValueError("canary line_ids must contain non-empty strings")
+        _require_scalar_strings(tuple(self.line_ids))
         if len(self.line_ids) != len(set(self.line_ids)):
             raise ValueError("canary line_ids must be unique")
         if not isinstance(self.line_digests, (tuple, list)):
@@ -92,6 +98,7 @@ class CanaryStatement:
             line_id, severity, digest = item
             if not isinstance(line_id, str) or not line_id.strip():
                 raise ValueError("canary line digest ids must be non-empty strings")
+            _require_scalar_strings((line_id,))
             if severity not in _SEVERITY_VALUES:
                 raise ValueError("canary line digest severity is not recognized")
             if not isinstance(digest, str) or not _SHA256.fullmatch(digest):

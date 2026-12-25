@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 from ..model import (
     ActionAssessment,
@@ -14,7 +14,7 @@ from ..model import (
     RedLine,
     normalize_scope,
 )
-from ..model.red_line import UNKNOWN_SCOPE_MARKERS
+from ..model.red_line import UNKNOWN_SCOPE_MARKERS, _parse_ascii_iso_date
 from ..model.action import LineDecision
 from ..registry import PERSONAL_RED_LINES
 
@@ -28,6 +28,18 @@ def _safe_normalize_scope(
         return normalize_scope(scope), ()
     except (TypeError, ValueError):
         return frozenset(), ("scope contains a non-canonical or non-ASCII token",)
+
+
+def _review_date(as_of: str | date | None) -> date:
+    """Resolve a review date, rejecting datetimes and noncanonical date strings."""
+
+    if as_of is None:
+        return date.today()
+    if isinstance(as_of, datetime):
+        raise TypeError("as_of must be a date, not a datetime")
+    if isinstance(as_of, date):
+        return as_of
+    return _parse_ascii_iso_date(as_of, label="as_of")
 
 
 def _append_code(codes: list[AssessmentReasonCode], code: AssessmentReasonCode) -> None:
@@ -73,9 +85,7 @@ def evaluate_action(
     description or a carve-out keyword from manufacturing a compliant result.
     """
 
-    review_date = (
-        date.today() if as_of is None else date.fromisoformat(as_of) if isinstance(as_of, str) else as_of
-    )
+    review_date = _review_date(as_of)
     normalized_scope, normalization_issues = _safe_normalize_scope(action.scope)
     missing, unresolved, stale, intake_issues = _intake_issues(
         action, review_date, normalized_scope, normalization_issues
@@ -148,9 +158,15 @@ def evaluate_action(
             f"than the line's floor '{line.max_tier.value}'"
         )
         satisfied = line.applicable_exemptions(effective_scope, action.context, review_date)
-        trace.append(LineDecision(line.id, tuple(sorted(coverage_hits)),
-                      tuple(ex.id for ex in line.matching_exemptions(effective_scope)),
-                      tuple(ex.id for ex in satisfied), below_floor))
+        trace.append(
+            LineDecision(
+                line.id,
+                tuple(sorted(coverage_hits)),
+                tuple(ex.id for ex in line.matching_exemptions(effective_scope)),
+                tuple(ex.id for ex in satisfied),
+                below_floor,
+            )
+        )
         if satisfied:
             if len(coverage_hits) >= 2:
                 needs_modification = True

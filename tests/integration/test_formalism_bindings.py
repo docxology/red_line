@@ -397,14 +397,18 @@ def test_exemption_evidence_floor_is_derived_from_the_registry() -> None:
 
 
 def test_trigger_mode_counts_match_the_executed_probe() -> None:
-    """[@prop:trigger-mode]: 13 ANY, 3 ALL, 58 runs, every row consistent."""
+    """[@prop:trigger-mode]: 13 ANY, 3 ALL, 57 runs plus one tier conflict."""
 
     report = run_trigger_semantics()
     all_rows = [row for row in report.rows if row.match_mode == ExemptionMatchMode.ALL.value]
     trigger_sizes = {len(row.trigger_scope) for row in all_rows}
+    probes = [probe for row in report.rows for probe in (*row.singles, row.full)]
 
     assert report.consistent
     assert report.any_mode_count + report.all_mode_count == len(report.rows)
+    assert report.evaluation_count == 57
+    assert report.tier_conflict_count == 1
+    assert sum(1 for probe in probes if not probe.tier_conflict) == 57
     assert trigger_sizes == {2}
     for row in all_rows:
         assert row.single_match_count == 0
@@ -414,6 +418,11 @@ def test_trigger_mode_counts_match_the_executed_probe() -> None:
     for row in report.rows:
         if row.match_mode == ExemptionMatchMode.ANY.value:
             assert row.single_match_count == len(row.trigger_scope)
+            assert all(probe.reached is Classification.COMPLIANT for probe in row.singles)
+            if row.full.tier_conflict:
+                assert row.full.reached is None
+            else:
+                assert row.full.reached is Classification.COMPLIANT
 
 
 def test_tier_monotonicity_numbers_match_the_executed_sweep() -> None:

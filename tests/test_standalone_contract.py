@@ -200,6 +200,19 @@ def test_relative_document_links_resolve() -> None:
 
 
 @requires_git_checkout
+def test_active_documents_do_not_reference_the_missing_todo_file() -> None:
+    """Dated release packets may keep historical references; active docs may not."""
+
+    offending = {
+        str(path.relative_to(ROOT)): "TODO.md"
+        for path in _linked_documents()
+        if not str(path.relative_to(ROOT)).startswith("docs/releases/")
+        and "TODO.md" in path.read_text(encoding="utf-8")
+    }
+    assert offending == {}, f"active documents still reference a missing TODO.md: {offending}"
+
+
+@requires_git_checkout
 def test_the_link_inventory_examined_a_real_body_of_links() -> None:
     """A classifier that finds no links at all would report zero escapes."""
 

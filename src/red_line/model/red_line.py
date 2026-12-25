@@ -47,6 +47,27 @@ def _require_scalar_strings(values: tuple[str, ...]) -> None:
         raise ValueError("text must contain only Unicode scalar values")
 
 
+def _parse_ascii_iso_date(value: object, *, label: str = "review date") -> date:
+    """Parse an ASCII ``YYYY-MM-DD`` calendar date string or fail closed.
+
+    ``date.fromisoformat`` also accepts basic and week spellings; review and
+    entry-point surfaces require the canonical calendar form.
+    """
+
+    if not isinstance(value, str):
+        raise TypeError(f"{label} must be an ISO date string")
+    message = f"{label} must be an ISO date in ASCII YYYY-MM-DD calendar form"
+    if not value.isascii():
+        raise ValueError(message)
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(message) from exc
+    if parsed.isoformat() != value:
+        raise ValueError(message)
+    return parsed
+
+
 def _clean_token(token: str) -> str:
     """Normalize spelling before explicit alias lookup."""
 

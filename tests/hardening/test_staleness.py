@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 
@@ -86,3 +86,26 @@ class TestStalenessBoundaries:
     def test_evidence_is_stale_rejects_non_date(self):
         with pytest.raises(TypeError):
             _record("2026-01-01").is_stale("2026-01-02")
+
+    def test_evidence_is_stale_rejects_datetime_explicitly(self):
+        with pytest.raises(TypeError, match="datetime"):
+            _record("2026-01-01").is_stale(datetime(2026, 1, 2, 12, 0))
+
+    def test_action_context_rejects_datetime_review_dates(self):
+        context = action("teaching materials", frozenset({"teaching"})).context
+        moment = datetime(2026, 7, 15, 12, 0)
+        calls = (
+            lambda: context.has_verified_evidence(EvidenceKind.PURPOSE, as_of=moment),
+            lambda: context.missing_fields(as_of=moment),
+            lambda: context.stale_evidence(as_of=moment),
+            lambda: context.evidence_gate(moment),
+            lambda: context.complete(moment),
+        )
+        for call in calls:
+            with pytest.raises(TypeError, match="datetime"):
+                call()
+
+    def test_evaluate_action_rejects_datetime_review_date(self):
+        act = action("teaching materials", frozenset({"teaching"}))
+        with pytest.raises(TypeError, match="datetime"):
+            evaluate_action(act, as_of=datetime(2026, 7, 15, 12, 0))

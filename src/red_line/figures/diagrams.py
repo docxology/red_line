@@ -5,7 +5,7 @@ from __future__ import annotations
 from red_line.model.enums import DeploymentTier
 from red_line.registry.lines import PERSONAL_RED_LINES
 
-from .svg import circle, figure_header, label, line, paragraph, rect, svg_document
+from .svg import circle, figure_header, label, line, paragraph, path, rect, svg_document
 from .text import FIGURE_TEXT
 from .theme import (
     AMBER,
@@ -40,7 +40,7 @@ def governance_architecture() -> str:
         )
     ]
     body.append(rect(42, 130, 1010, 540, fill=PALE_TEAL_BG, stroke=TEAL_STROKE, dash=True))
-    body.append(label(70, 160, "LOCAL AUTHOR BOUNDARY", size=13, fill=TEAL, weight="700"))
+    body.append(label(70, 160, "LOCAL AUTHOR BOUNDARY", size=16, fill=TEAL, weight="700"))
     boxes = [
         (
             80,
@@ -63,26 +63,26 @@ def governance_architecture() -> str:
             "evaluate_action",
             PALE_AMBER,
         ),
-        (235, 460, 255, 150, "4  Policy", "coverage · exemption · tier", "RedLine + Exemption", PALE_AMBER),
-        (550, 460, 255, 150, "5  Transparency", "tally · authorizations", "transparency_report", PALE_TEAL),
-        (865, 460, 255, 150, "6  Canary", "hash · prior · freshness", "verify_canary", PALE_RED),
+        (80, 460, 255, 150, "4  Policy", "coverage · exemption · tier", "RedLine + Exemption", PALE_AMBER),
+        (395, 460, 255, 150, "5  Transparency", "tally · authorizations", "transparency_report", PALE_TEAL),
+        (710, 460, 255, 150, "6  Canary", "hash · prior · freshness", "verify_canary", PALE_RED),
     ]
     for x, y, w, h, title, sub, code, fill in boxes:
         body.append(rect(x, y, w, h, fill=fill, stroke=GRID))
         body.append(label(x + 20, y + 34, title, size=20, weight="700"))
         body.append(paragraph(x + 20, y + 70, sub, width=25, size=16, fill=INK))
-        body.append(label(x + 20, y + 123, code, size=13, fill=MUTED))
+        body.append(label(x + 20, y + 123, code, size=16, fill=MUTED))
     body.extend(
         [
-            line(335, 290, 390, 290, stroke=MUTED, arrow=True),
-            line(650, 290, 705, 290, stroke=MUTED, arrow=True),
-            line(837, 365, 365, 455, stroke=MUTED, arrow=True),
-            line(492, 535, 545, 535, stroke=MUTED, arrow=True),
-            line(807, 535, 860, 535, stroke=MUTED, arrow=True),
+            line(335, 290, 392, 290, stroke=MUTED, arrow=True),
+            line(650, 290, 707, 290, stroke=MUTED, arrow=True),
+            path("M 837 365 L 837 410 L 207 410 L 207 455", stroke=MUTED, width=2, arrow=True),
+            line(335, 535, 392, 535, stroke=MUTED, arrow=True),
+            line(650, 535, 707, 535, stroke=MUTED, arrow=True),
         ]
     )
-    body.append(rect(1090, 210, 260, 300, fill=PALE_AMBER_BG, stroke=AMBER, dash=True))
-    body.append(label(1115, 245, "INDEPENDENT WITNESS", size=14, fill=AMBER, weight="700"))
+    body.append(rect(1090, 210, 260, 400, fill=PALE_AMBER_BG, stroke=AMBER, dash=True))
+    body.append(label(1115, 245, "INDEPENDENT WITNESS", size=16, fill=AMBER, weight="700"))
     body.append(
         paragraph(
             1115,
@@ -94,16 +94,16 @@ def governance_architecture() -> str:
             leading=25,
         )
     )
-    body.append(line(1120, 430, 1035, 540, stroke=AMBER, width=2.5, dash=True, arrow=True))
-    body.append(label(1115, 470, "Required for", size=14, fill=MUTED))
-    body.append(label(1115, 493, "tamper evidence", size=16, fill=INK, weight="700"))
+    body.append(label(1115, 430, "Required for", size=16, fill=MUTED))
+    body.append(label(1115, 456, "tamper evidence", size=16, fill=INK, weight="700"))
+    body.append(line(1090, 535, 970, 535, stroke=AMBER, width=2.5, dash=True, arrow=True))
     body.append(
         paragraph(
             70,
             700,
             "The artifact records decisions and drift; it does not force execution or create an external auditor.",
             width=115,
-            size=15,
+            size=16,
             fill=MUTED,
         )
     )

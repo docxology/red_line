@@ -31,7 +31,8 @@ it describes fails rather than persuades. Two propositions are exercised at
 scale: degrading
 any one of the nine intake dimensions withdraws a compliant result in all
 forty-five executed evaluations, and an ALL-mode exemption stays unreachable by
-a single declared token across fifty-eight more.
+a single declared token across fifty-seven more, with one incompatible
+deployment-tier token pair reported as an explicit conflict.
 
 The scholarship is situated rather than universalizing. It joins pre-1900
 primary texts and historical scholarship with contemporary work from multiple

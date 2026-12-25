@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from ..model import Classification
+from ..model.red_line import _require_scalar_strings
 from .findings import ReviewFinding
 
 
@@ -25,18 +26,24 @@ class TransparencyReport:
     def __post_init__(self) -> None:
         if not isinstance(self.period, str) or not self.period.strip():
             raise ValueError("transparency report period is required")
-        if not isinstance(self.total, int) or self.total < 0:
+        _require_scalar_strings((self.period,))
+        if isinstance(self.total, bool) or not isinstance(self.total, int) or self.total < 0:
             raise ValueError("transparency report total must be a non-negative integer")
         if not isinstance(self.by_classification, Mapping):
             raise TypeError("by_classification must be a mapping")
-        if any(
-            not isinstance(key, str) or not isinstance(value, int) or value < 0
-            for key, value in self.by_classification.items()
+        for key, value in self.by_classification.items():
+            if not isinstance(key, str):
+                raise TypeError("classification counts must map strings to non-negative integers")
+            _require_scalar_strings((key,))
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise TypeError("classification counts must map strings to non-negative integers")
+        if (
+            isinstance(self.authorizations, bool)
+            or not isinstance(self.authorizations, int)
+            or self.authorizations < 0
         ):
-            raise TypeError("classification counts must map strings to non-negative integers")
-        if not isinstance(self.authorizations, int) or self.authorizations < 0:
             raise ValueError("authorizations must be a non-negative integer")
-        if not isinstance(self.blocked, int) or self.blocked < 0:
+        if isinstance(self.blocked, bool) or not isinstance(self.blocked, int) or self.blocked < 0:
             raise ValueError("blocked must be a non-negative integer")
         object.__setattr__(self, "by_classification", MappingProxyType(dict(self.by_classification)))
 

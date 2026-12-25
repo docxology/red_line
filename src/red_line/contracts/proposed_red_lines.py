@@ -34,9 +34,7 @@ REQUIRED_FIELDS = (
 #: Canonical scope tokens declared by the live registry. A candidate token that
 #: collides with one of these would already be inside the evaluator's
 #: vocabulary, which would make the candidate's "not adopted" state ambiguous.
-LIVE_SCOPE_TOKENS = frozenset(
-    token for line in PERSONAL_RED_LINES for token in normalize_scope(line.scope)
-)
+LIVE_SCOPE_TOKENS = frozenset(token for line in PERSONAL_RED_LINES for token in normalize_scope(line.scope))
 
 
 def _proposed_scope_errors(candidate_id: str, scope: object, proposals: str) -> list[str]:
@@ -65,7 +63,11 @@ def _proposed_scope_errors(candidate_id: str, scope: object, proposals: str) -> 
                 "a non-adopted candidate cannot share the adopted vocabulary"
             )
     table_row = next(
-        (line for line in proposals.splitlines() if re.match(rf"\| `{re.escape(candidate_id)}` \|.*\| \w+ \|", line)),
+        (
+            line
+            for line in proposals.splitlines()
+            if re.match(rf"\| `{re.escape(candidate_id)}` \|.*\| \w+ \|", line)
+        ),
         "",
     )
     for token in scope:
@@ -82,6 +84,9 @@ def validate_proposed_red_lines(root: Path) -> list[str]:
         proposals = proposals_path.read_text(encoding="utf-8")
     except (OSError, json.JSONDecodeError) as exc:
         return [f"candidate ledger cannot be loaded: {exc}"]
+
+    if not isinstance(ledger, dict):
+        return ["candidate ledger must be a JSON object"]
 
     errors: list[str] = []
     if ledger.get("schema_version") != "1.0":

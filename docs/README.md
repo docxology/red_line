@@ -9,10 +9,10 @@ disagreement itself is a publication defect.
 ## Honesty boundary
 
 The package provides evidence-gated auditability, not enforcement or truth
-verification. The registry is first-person, non-exhaustive, revisable, and
-private in this sidecar. A same-repository canary fixture is a regression
-anchor, not an independent witness. Named authorizations are visible
-escalation records and never release a blocking result.
+verification. The registry is first-person, non-exhaustive, and revisable. A
+same-repository canary fixture is a regression anchor, not an independent
+witness. Named authorizations are visible escalation records and never release
+a blocking result.
 
 Current registry SHA-256:
 

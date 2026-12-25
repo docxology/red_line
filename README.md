@@ -75,8 +75,11 @@ The [current Line Set declaration](https://github.com/docxology/line_set) owns
 membership. Copper records dimensioned finite resource use, outstanding
 commitments, and attributed burdens; Iron compares recorded recovery exercises
 with scenario-specific targets. Neither grants permission or compensates for a
-Red refusal. Violet, Copper, and Iron have access-controlled sources; declaration
-does not establish installation or access.
+Red refusal. Violet, Copper, and Iron have public sources —
+[`violet_line`](https://github.com/docxology/violet_line),
+[`copper_line`](https://github.com/docxology/copper_line), and
+[`iron_line`](https://github.com/docxology/iron_line); the Line Set declaration
+does not itself install or operate them.
 
 The reader `line_set` and the Witness Register are companions, not additional
 colors. Red Line does not import, depend on, or defer to them. The historical
@@ -165,8 +168,11 @@ zero-I/O, deterministic — with five modules:
   rather than producing a report whose zeros read backwards.
 - **`trigger_semantics`** probes every typed exemption with one trigger token
   and then with all of them, beside an anchor from its own line's coverage
-  scope; the live probe is 58 evaluations across 13 `ANY` and 3 `ALL` mode
-  exemptions, with every row behaving as its mode requires.
+  scope; a single reserved deployment-tier token runs at its matching tier,
+  while declaring incompatible tiers is reported as an explicit tier conflict.
+  The live sweep performs 57 real `evaluate_action` evaluations across 13 `ANY`
+  and 3 `ALL` mode exemptions, plus one non-combinable deployment-tier pair;
+  every evaluated row behaves as its mode requires.
 
 Seven figures render directly from this executed analysis (never hand-drawn
 data): `exemption_evidence_matrix`, `outcome_coverage_plate`,

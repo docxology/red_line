@@ -461,38 +461,38 @@ def scholarship_intake_bridge() -> str:
         )
     ]
     for x in range(70, 1341, 90):
-        body.append(line(x, 140, x, 760, stroke=GRID, width=1, opacity=0.38))
-    for y in range(180, 761, 70):
+        body.append(line(x, 140, x, 715, stroke=GRID, width=1, opacity=0.38))
+    for y in range(180, 720, 70):
         body.append(line(55, y, 1345, y, stroke=GRID, width=1, opacity=0.38))
-    body.append(label(78, 160, "SCHOLARSHIP / QUESTION", size=12, fill=TEAL, weight="700"))
-    body.append(label(790, 160, "INTAKE / OPERATIONAL CONSEQUENCE", size=12, fill=BLUE, weight="700"))
+    body.append(label(78, 160, "SCHOLARSHIP / QUESTION", size=16, fill=TEAL, weight="700"))
+    body.append(label(790, 160, "INTAKE / OPERATIONAL CONSEQUENCE", size=16, fill=BLUE, weight="700"))
     body.append(line(55, 174, 1345, 174, stroke=GRID, width=1.5))
-    body.append(line(690, 145, 690, 758, stroke=RED, width=7))
+    body.append(line(690, 145, 690, 704, stroke=RED, width=7))
     body.append(
-        label(690, 728, "TRANSLATION ≠ AUTHORIZATION", size=11, fill=RED, weight="700", anchor="middle")
+        label(690, 730, "TRANSLATION ≠ AUTHORIZATION", size=16, fill=RED, weight="700", anchor="middle")
     )
 
     for index, (source, question, fields, consequence, accent, fill) in enumerate(SCHOLARSHIP_BRIDGE_ROWS):
         y = 205 + index * 132
         body.append(rect(70, y, 520, 96, fill=fill, stroke=accent, width=2, radius=18))
-        body.append(label(92, y + 27, source, size=14, fill=accent, weight="700"))
+        body.append(label(92, y + 27, source, size=16, fill=accent, weight="700"))
         body.append(label(92, y + 58, question, size=17, fill=INK, weight="700"))
         body.append(circle(618, y + 48, 10, fill=accent, stroke=PAPER, width=3))
         body.append(
             path(
-                f"M 590 {y + 48} C 620 {y + 20}, 650 {y + 76}, 675 {y + 48}",
+                f"M 590 {y + 48} C 620 {y + 20}, 650 {y + 76}, 680 {y + 48}",
                 stroke=accent,
                 width=3,
                 dash=True,
                 opacity=0.8,
             )
         )
-        body.append(circle(705, y + 48, 10, fill="none", stroke=accent, width=2))
+        body.append(circle(710, y + 48, 10, fill="none", stroke=accent, width=2))
         body.append(rect(770, y, 560, 96, fill=CREAM, stroke=accent, width=2, radius=18))
-        body.append(label(794, y + 27, fields, size=14, fill=accent, weight="700"))
+        body.append(label(794, y + 27, fields, size=16, fill=accent, weight="700"))
         body.append(label(794, y + 61, consequence, size=17, fill=INK, weight="700"))
         body.append(
-            label(794, y + 83, "question transferred; local result still bounded", size=12, fill=MUTED)
+            label(794, y + 83, "question transferred; local result still bounded", size=16, fill=MUTED)
         )
 
     body.append(rect(70, 742, 1260, 34, fill=PALE_AMBER_BG, stroke=AMBER, dash=True, radius=10))
@@ -501,7 +501,7 @@ def scholarship_intake_bridge() -> str:
             700,
             765,
             "A broader reading base changes what the operator asks; it does not make the registry universal.",
-            size=13,
+            size=16,
             fill=AMBER,
             weight="700",
             anchor="middle",

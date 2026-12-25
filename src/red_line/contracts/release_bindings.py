@@ -55,6 +55,7 @@ def validate_release_bindings(root: Path, *, require_rendered: bool = False) -> 
     readme = (root / "README.md").read_text(encoding="utf-8")
     config = (root / "docs" / "manuscript" / "config.yaml").read_text(encoding="utf-8")
     citation = (root / "CITATION.cff").read_text(encoding="utf-8")
+    proposals = (root / "docs" / "PROPOSED_RED_LINES.md").read_text(encoding="utf-8")
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     skill = (root / ".agents" / "skills" / "personal-red-lines" / "SKILL.md").read_text(encoding="utf-8")
     fixture = json.loads((root / "tests" / "fixtures" / "canary_committed.json").read_text(encoding="utf-8"))
@@ -79,6 +80,8 @@ def validate_release_bindings(root: Path, *, require_rendered: bool = False) -> 
         errors.append("SKILL.md: frontmatter version is not bound to the package version")
     if f"at version `{__version__}`" not in beacon:
         errors.append(f"beacon: version {__version__} is not bound")
+    if f"in version `{__version__}`" not in _normal(proposals):
+        errors.append(f"PROPOSED_RED_LINES: version {__version__} is not bound")
     if digest not in beacon or digest != fixture.get("registry_digest"):
         errors.append("registry digest is not bound consistently to beacon and fixture")
     match = re.search(r"`([0-9a-f]{8})…([0-9a-f]{6})`", readme)

@@ -46,6 +46,26 @@ from .theme import (
 _MONOTONICITY = run_monotonicity_sweep()
 
 
+def _wrap_exemption_id(identifier: str, limit: int = 27) -> tuple[str, ...]:
+    """Split a long hyphenated exemption id into display lines without clipping."""
+
+    if len(identifier) <= limit:
+        return (identifier,)
+    segments = identifier.split("-")
+    lines: list[str] = []
+    current = ""
+    for segment in segments:
+        candidate = segment if not current else f"{current}-{segment}"
+        if current and len(candidate) > limit - 1:
+            lines.append(current + "-")
+            current = segment
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return tuple(lines)
+
+
 def exemption_evidence_matrix_figure() -> str:
     """Render the analysis-derived exemption × evidence-kind matrix."""
 
@@ -57,16 +77,27 @@ def exemption_evidence_matrix_figure() -> str:
             "Filled cells are typed evidence requirements computed from the live registry, never hand-authored.",
         )
     ]
-    x0, y0 = 45, 150
+    x0, y0 = 18, 150
     # Column widths are sized for 16-unit type (the legibility floor in
-    # theme.MIN_FONT_PX): the widest evidence-kind word is ten characters, and
-    # the widest exemption id is twenty-eight.
-    label_w, col_w, row_h = 290, 98, 42
-    tail_w = 150
+    # theme.MIN_FONT_PX) with conservative letter-width headroom; long
+    # hyphenated exemption ids wrap onto a second line instead of crossing the
+    # first column divider.
+    label_w, col_w, tail_w = 310, 106, 100
+    header_h, group_h = 76, 28
     total_w = label_w + col_w * len(EVIDENCE_KIND_COLUMNS) + tail_w
-    header_h = 72
-    body.append(rect(x0, y0, total_w, header_h + row_h * len(rows) + 50, fill=WHITE, stroke=GRID, radius=10))
-    body.append(label(x0 + 16, y0 + 30, "LINE · EXEMPTION", size=16, fill=MUTED, weight="700"))
+    entries: list[tuple[str, object, tuple[str, ...], int]] = []
+    previous_line_id = None
+    for row in rows:
+        if row.line_id != previous_line_id:
+            entries.append(("group", row, (), group_h))
+            previous_line_id = row.line_id
+        wrapped = _wrap_exemption_id(row.exemption_id)
+        entries.append(("row", row, wrapped, 18 * len(wrapped) + 10))
+    table_h = header_h + sum(entry[3] for entry in entries)
+
+    body.append(rect(x0, y0, total_w, table_h, fill=WHITE, stroke=GRID, radius=10))
+    body.append(label(x0 + 14, y0 + 28, "LINE · EXEMPTION", size=16, fill=MUTED, weight="700"))
+    body.append(label(x0 + 14, y0 + 52, "grouped under its red line", size=16, fill=MUTED))
     for index, kind in enumerate(EVIDENCE_KIND_COLUMNS):
         x = x0 + label_w + index * col_w
         parts = kind.value.split("_")
@@ -74,7 +105,7 @@ def exemption_evidence_matrix_figure() -> str:
             body.append(
                 label(
                     x + col_w / 2,
-                    y0 + 26 + line_index * 21,
+                    y0 + 24 + line_index * 22,
                     part,
                     size=16,
                     fill=MUTED,
@@ -82,82 +113,93 @@ def exemption_evidence_matrix_figure() -> str:
                     anchor="middle",
                 )
             )
-    body.append(
-        label(
-            x0 + label_w + col_w * len(EVIDENCE_KIND_COLUMNS) + tail_w / 2,
-            y0 + 26,
-            "REQUIRED",
-            size=16,
-            fill=MUTED,
-            weight="700",
-            anchor="middle",
-        )
-    )
-    body.append(
-        label(
-            x0 + label_w + col_w * len(EVIDENCE_KIND_COLUMNS) + tail_w / 2,
-            y0 + 47,
-            "· MODE",
-            size=16,
-            fill=MUTED,
-            weight="700",
-            anchor="middle",
-        )
-    )
+    tail_center = x0 + label_w + col_w * len(EVIDENCE_KIND_COLUMNS) + tail_w / 2
+    body.append(label(tail_center, y0 + 24, "REQUIRED", size=16, fill=MUTED, weight="700", anchor="middle"))
+    body.append(label(tail_center, y0 + 46, "· MODE", size=16, fill=MUTED, weight="700", anchor="middle"))
     body.append(line(x0, y0 + header_h, x0 + total_w, y0 + header_h, stroke=GRID, width=1.5))
-    previous_line_id = None
-    for row_index, row in enumerate(rows):
-        y = y0 + header_h + row_index * row_h
-        if row.line_id != previous_line_id:
+
+    y = y0 + header_h
+    exclusion_index = 0
+    for entry_kind, row, wrapped, row_h in entries:
+        if entry_kind == "group":
             body.append(rect(x0, y, total_w, row_h, fill=PALE_TEAL_BG, stroke="none", radius=0, width=0))
-            body.append(label(x0 + 16, y + 18, row.line_id, size=16, fill=TEAL, weight="700"))
-            previous_line_id = row.line_id
-        elif row_index % 2 == 0:
-            body.append(rect(x0, y, total_w, row_h, fill=TABLE_ROW_ALT, stroke="none", radius=0, width=0))
-        body.append(label(x0 + 34, y + 37, row.exemption_id, size=16, fill=INK))
-        for col_index, needed in enumerate(row.required):
-            x = x0 + label_w + col_index * col_w
-            body.append(line(x, y, x, y + row_h, stroke=GRID, width=0.8))
-            if needed:
-                body.append(circle(x + col_w / 2, y + row_h / 2, 8, fill=TEAL))
-            else:
-                body.append(circle(x + col_w / 2, y + row_h / 2, 6, fill=WHITE, stroke=GRID))
-        tail_x = x0 + label_w + col_w * len(EVIDENCE_KIND_COLUMNS)
-        body.append(line(tail_x, y, tail_x, y + row_h, stroke=GRID, width=1.2))
-        mode_color = AMBER if row.match_mode == "all" else BLUE
-        body.append(
-            label(
-                tail_x + 28, y + 28, str(row.required_count), size=16, fill=INK, weight="700", anchor="middle"
+            body.append(label(x0 + 14, y + 20, row.line_id, size=16, fill=TEAL, weight="700"))
+        else:
+            if exclusion_index % 2 == 0:
+                body.append(rect(x0, y, total_w, row_h, fill=TABLE_ROW_ALT, stroke="none", radius=0, width=0))
+            for line_index, line_text in enumerate(wrapped):
+                body.append(label(x0 + 20, y + 18 + line_index * 18, line_text, size=16, fill=INK))
+            for col_index, needed in enumerate(row.required):
+                x = x0 + label_w + col_index * col_w
+                if needed:
+                    body.append(circle(x + col_w / 2, y + row_h / 2, 8, fill=TEAL))
+                else:
+                    body.append(circle(x + col_w / 2, y + row_h / 2, 6, fill=WHITE, stroke=GRID))
+            tail_x = x0 + label_w + col_w * len(EVIDENCE_KIND_COLUMNS)
+            mode_color = AMBER if row.match_mode == "all" else BLUE
+            body.append(
+                label(
+                    tail_x + 15,
+                    y + row_h / 2 + 5,
+                    str(row.required_count),
+                    size=16,
+                    fill=INK,
+                    weight="700",
+                    anchor="middle",
+                )
             )
-        )
+            body.append(
+                rect(
+                    tail_x + 34,
+                    y + (row_h - 26) / 2,
+                    58,
+                    26,
+                    fill=PALE_AMBER if row.match_mode == "all" else PALE_BLUE,
+                    stroke=mode_color,
+                    radius=6,
+                    width=1.2,
+                )
+            )
+            body.append(
+                label(
+                    tail_x + 63,
+                    y + row_h / 2 + 5,
+                    row.match_mode.upper(),
+                    size=16,
+                    fill=mode_color,
+                    weight="700",
+                    anchor="middle",
+                )
+            )
+            exclusion_index += 1
+        body.append(line(x0, y, x0, y + row_h, stroke=GRID, width=1.2))
+        for boundary_index in range(len(EVIDENCE_KIND_COLUMNS) + 1):
+            boundary_x = x0 + label_w + boundary_index * col_w
+            body.append(
+                line(
+                    boundary_x,
+                    y,
+                    boundary_x,
+                    y + row_h,
+                    stroke=GRID,
+                    width=1.2 if boundary_index == 0 else 0.8,
+                )
+            )
         body.append(
-            rect(
-                tail_x + 52,
-                y + 8,
-                84,
-                26,
-                fill=PALE_AMBER if row.match_mode == "all" else PALE_BLUE,
-                stroke=mode_color,
-                radius=6,
+            line(
+                x0 + total_w,
+                y,
+                x0 + total_w,
+                y + row_h,
+                stroke=GRID,
                 width=1.2,
             )
         )
-        body.append(
-            label(
-                tail_x + 94,
-                y + 27,
-                row.match_mode.upper(),
-                size=16,
-                fill=mode_color,
-                weight="700",
-                anchor="middle",
-            )
-        )
-    demand_y = y0 + header_h + len(rows) * row_h
+        y += row_h
+
+    demand_y = y0 + table_h
     body.append(line(x0, demand_y, x0 + total_w, demand_y, stroke=GRID, width=1.5))
-    body.append(
-        label(x0 + 16, demand_y + 32, "exemptions demanding each kind", size=16, fill=MUTED, weight="700")
-    )
+    body.append(label(x0 + 14, demand_y + 32, "exemptions per kind", size=16, fill=MUTED, weight="700"))
     for index, kind in enumerate(EVIDENCE_KIND_COLUMNS):
         x = x0 + label_w + index * col_w
         body.append(
@@ -178,7 +220,7 @@ def exemption_evidence_matrix_figure() -> str:
             demand_y + 84,
             f"Computed from the live registry: {len(rows)} typed exemptions declare {total_required} evidence requirements across the nine intake dimensions. "
             "A filled cell is a precondition for narrowing, not proof the evidence is true; the matrix is structure, not a safety score.",
-            width=110,
+            width=140,
             size=16,
             fill=MUTED,
         )
@@ -305,9 +347,9 @@ def tier_monotonicity_lattice() -> str:
         Classification.NON_COMPLIANT: (RED, PALE_RED),
     }
     tier_subtitles = {
-        DeploymentTier.HOSTED: "full observation + withdrawal",
-        DeploymentTier.CONNECTED: "maintained update / suspend",
-        DeploymentTier.AIR_GAPPED: "beyond recall",
+        DeploymentTier.HOSTED: ("full observation", "+ withdrawal"),
+        DeploymentTier.CONNECTED: ("maintained update", "/ suspend"),
+        DeploymentTier.AIR_GAPPED: ("beyond recall", ""),
     }
     body = [
         figure_header(
@@ -315,14 +357,14 @@ def tier_monotonicity_lattice() -> str:
             f"Singleton scope tokens at review date {report.as_of}; these observed rows do not soften as retained oversight drops.",
         )
     ]
-    x0, y0 = 55, 150
-    label_w, col_w, tail_w, row_h, header_h = 430, 240, 150, 26, 56
+    x0, y0 = 18, 150
+    label_w, col_w, tail_w, row_h, header_h = 480, 256, 116, 28, 82
     total_w = label_w + col_w * len(report.tiers) + tail_w
     body.append(
         rect(x0, y0, total_w, header_h + row_h * len(report.rows) + 8, fill=WHITE, stroke=GRID, radius=10)
     )
-    body.append(label(x0 + 16, y0 + 24, "LINE · SCOPE KEYWORD", size=13, fill=MUTED, weight="700"))
-    body.append(label(x0 + 16, y0 + 42, "most oversight → least oversight", size=11, fill=MUTED))
+    body.append(label(x0 + 14, y0 + 24, "LINE · SCOPE KEYWORD", size=16, fill=MUTED, weight="700"))
+    body.append(label(x0 + 14, y0 + 46, "most oversight → least oversight", size=16, fill=MUTED))
     for index, tier in enumerate(report.tiers):
         x = x0 + label_w + index * col_w
         body.append(
@@ -330,19 +372,22 @@ def tier_monotonicity_lattice() -> str:
                 x + col_w / 2,
                 y0 + 24,
                 tier.value.replace("_", "-").upper(),
-                size=13,
+                size=16,
                 fill=INK,
                 weight="700",
                 anchor="middle",
             )
         )
-        body.append(label(x + col_w / 2, y0 + 42, tier_subtitles[tier], size=11, fill=MUTED, anchor="middle"))
+        first_line, second_line = tier_subtitles[tier]
+        body.append(label(x + col_w / 2, y0 + 46, first_line, size=16, fill=MUTED, anchor="middle"))
+        if second_line:
+            body.append(label(x + col_w / 2, y0 + 64, second_line, size=16, fill=MUTED, anchor="middle"))
     body.append(
         label(
             x0 + label_w + col_w * len(report.tiers) + tail_w / 2,
             y0 + 24,
             "MONOTONE",
-            size=11,
+            size=16,
             fill=MUTED,
             weight="700",
             anchor="middle",
@@ -354,24 +399,24 @@ def tier_monotonicity_lattice() -> str:
         y = y0 + header_h + row_index * row_h
         if row.line_id != previous_line_id:
             body.append(rect(x0, y, total_w, row_h, fill=PALE_TEAL_BG, stroke="none", radius=0, width=0))
-            body.append(label(x0 + 16, y + 18, row.line_id, size=11, fill=TEAL, weight="700"))
+            body.append(label(x0 + 14, y + 19, row.line_id, size=16, fill=TEAL, weight="700"))
             previous_line_id = row.line_id
         elif row_index % 2 == 0:
             body.append(rect(x0, y, total_w, row_h, fill=TABLE_ROW_ALT, stroke="none", radius=0, width=0))
-        body.append(label(x0 + 250, y + 18, row.keyword, size=16, fill=INK))
+        body.append(label(x0 + 255, y + 19, row.keyword, size=16, fill=INK))
         for col_index, verdict in enumerate(row.verdicts):
             x = x0 + label_w + col_index * col_w
             body.append(line(x, y, x, y + row_h, stroke=GRID, width=0.8))
             accent, fill = verdict_accents[verdict]
             body.append(
-                rect(x + 18, y + 4, col_w - 36, row_h - 8, fill=fill, stroke=accent, radius=6, width=1.2)
+                rect(x + 12, y + 3, col_w - 24, row_h - 6, fill=fill, stroke=accent, radius=6, width=1.2)
             )
             body.append(
                 label(
                     x + col_w / 2,
-                    y + 18,
+                    y + 19,
                     verdict.value.replace("_", " ").upper(),
-                    size=10,
+                    size=16,
                     fill=accent,
                     weight="700",
                     anchor="middle",
@@ -384,7 +429,7 @@ def tier_monotonicity_lattice() -> str:
                 tail_x + tail_w / 2,
                 y + 19,
                 "✓" if row.monotone else "✗",
-                size=13,
+                size=16,
                 fill=TEAL if row.monotone else RED,
                 weight="700",
                 anchor="middle",
@@ -418,8 +463,8 @@ def tier_monotonicity_lattice() -> str:
         label(
             x0 + 24,
             summary_y + 58,
-            "Positive control lives in the regression suite: the identical sweep flags the replicated pre-fix defect, so this green is falsifiable.",
-            size=13,
+            "Positive control in the regression suite: the same sweep flags the replicated pre-fix defect, so this green is falsifiable.",
+            size=16,
             fill=INK,
         )
     )
@@ -429,7 +474,7 @@ def tier_monotonicity_lattice() -> str:
             summary_y + 106,
             "Monotone strictness is a consistency property of the local decision procedure run on fixture evidence. It is not a safety score, an accreditation, or evidence that any real engagement was reviewed.",
             width=125,
-            size=14,
+            size=16,
             fill=MUTED,
         )
     )
@@ -788,6 +833,30 @@ _VERDICT_ACCENTS = {
     Classification.NON_COMPLIANT: (RED, PALE_RED),
 }
 
+#: Conservative display order for a cell that mixes returned classifications.
+#: A stop or finding is never hidden behind ``COMPLIANT``.
+_VERDICT_DISPLAY_RANK = {
+    Classification.COMPLIANT: 0,
+    Classification.OUTSIDE_SCOPE: 1,
+    Classification.INSUFFICIENT_INFORMATION: 2,
+    Classification.REQUIRES_MODIFICATION: 3,
+    Classification.NON_COMPLIANT: 4,
+}
+
+
+def conservative_verdict(verdicts: Sequence[Classification] | set[Classification]) -> Classification:
+    """Return the least permissive verdict in a mixed set.
+
+    Alphabetical order put ``COMPLIANT`` before ``INSUFFICIENT_INFORMATION``;
+    display must never let a permissive result outrank a stop or finding.
+    """
+
+    unique = set(verdicts)
+    if not unique:
+        raise ValueError("at least one verdict is required")
+    return max(unique, key=lambda item: _VERDICT_DISPLAY_RANK[item])
+
+
 #: Reason codes that name *which* kind of defect stopped the intake. A cell
 #: prints the ones its perturbation raised, so the five columns stay
 #: distinguishable by text rather than by position alone.
@@ -973,9 +1042,12 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
     Both probe columns are real results from
     :func:`red_line.analysis.trigger_semantics.run_trigger_semantics`: the left
     reports what the evaluator returned when the action declared one trigger
-    token beside the line's anchor, the right when it declared all of them.
-    ``lines`` defaults to the live registry so a test can pass a mutated one and
-    require the plate to change with it.
+    token beside the line's anchor, the right when it declared all of them. A
+    single reserved deployment-tier token runs at its matching tier; a trigger
+    set naming incompatible reserved tiers is displayed as an explicit
+    ``TIER CONFLICT`` rather than a classification. ``lines`` defaults to the
+    live registry so a test can pass a mutated one and require the plate to
+    change with it.
     """
 
     report = run_trigger_semantics(lines)
@@ -999,14 +1071,13 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
     )
     for index, heading in enumerate(("ONE TRIGGER TOKEN", "ALL TRIGGER TOKENS")):
         x = x0 + label_w + mode_w + index * probe_w
+        subtitle = (
+            "one token · reserved tier at its tier" if index == 0 else "all tokens declared beside the anchor"
+        )
         body.append(
             label(x + probe_w / 2, y0 + 28, heading, size=16, fill=INK, weight="700", anchor="middle")
         )
-        body.append(
-            label(
-                x + probe_w / 2, y0 + 52, "declared beside the anchor", size=16, fill=MUTED, anchor="middle"
-            )
-        )
+        body.append(label(x + probe_w / 2, y0 + 52, subtitle, size=16, fill=MUTED, anchor="middle"))
     body.append(line(x0, y0 + header_h, x0 + total_w, y0 + header_h, stroke=GRID, width=1.5))
 
     previous_line_id = None
@@ -1058,18 +1129,28 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
         )
 
         columns = (
-            (f"{row.single_match_count} of {len(row.trigger_scope)} match", {p.reached for p in row.singles}),
+            (f"{row.single_match_count} of {len(row.trigger_scope)} match", row.singles),
             (
                 f"all {len(row.trigger_scope)} {'match' if row.full.matched else 'unmatched'}",
-                {row.full.reached},
+                (row.full,),
             ),
         )
-        for index, (matched_text, verdicts) in enumerate(columns):
+        for index, (matched_text, probes) in enumerate(columns):
             x = x0 + label_w + mode_w + index * probe_w
             body.append(line(x, y, x, y + row_h, stroke=GRID, width=0.8))
-            verdict = sorted(verdicts, key=lambda item: item.value)[0]
-            accent, fill = _VERDICT_ACCENTS[verdict]
-            mixed = len(verdicts) > 1
+            verdicts = {probe.reached for probe in probes if probe.reached is not None}
+            conflicts = sum(1 for probe in probes if probe.tier_conflict)
+            if conflicts and not verdicts:
+                display_text = "TIER CONFLICT"
+                accent, fill = AMBER, PALE_AMBER
+            elif conflicts:
+                display_text = "MIXED · TIER CONFLICT"
+                accent, fill = AMBER, PALE_AMBER
+            else:
+                verdict = conservative_verdict(verdicts)
+                accent, fill = _VERDICT_ACCENTS[verdict]
+                mixed = len(verdicts) > 1
+                display_text = ("MIXED · " if mixed else "") + _VERDICT_SHORT[verdict]
             body.append(
                 rect(x + 10, y + 6, probe_w - 20, row_h - 12, fill=fill, stroke=accent, radius=8, width=1.2)
             )
@@ -1078,7 +1159,7 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
                 label(
                     x + probe_w - 26,
                     y + 29,
-                    ("MIXED · " if mixed else "") + _VERDICT_SHORT[verdict],
+                    display_text,
                     size=16,
                     fill=accent,
                     weight="700",
@@ -1088,12 +1169,13 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
 
     summary_y = y0 + header_h + row_h * len(report.rows) + 32
     ok = report.consistent
+    conflicts = report.tier_conflict_count
     body.append(
         rect(
             x0,
             summary_y,
             total_w,
-            80,
+            112,
             fill=PALE_TEAL if ok else PALE_RED,
             stroke=TEAL if ok else RED,
             width=2,
@@ -1105,8 +1187,8 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
             x0 + 22,
             summary_y + 34,
             f"{len(report.rows)} typed exemptions · {report.any_mode_count} ANY · {report.all_mode_count} ALL"
-            f" · {report.evaluation_count} executed evaluate_action runs · rows behaving as their mode"
-            f" requires: {sum(1 for row in report.rows if row.mode_consistent)} of {len(report.rows)}",
+            f" · {sum(1 for row in report.rows if row.mode_consistent)} of {len(report.rows)} rows behave as "
+            "their mode requires",
             size=17,
             fill=TEAL if ok else RED,
             weight="700",
@@ -1116,6 +1198,16 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
         label(
             x0 + 22,
             summary_y + 62,
+            f"{report.evaluation_count} executed evaluate_action runs · {conflicts} non-combinable "
+            f"tier-token probe{'s' if conflicts != 1 else ''} reported as TIER CONFLICT without evaluation",
+            size=16,
+            fill=INK,
+        )
+    )
+    body.append(
+        label(
+            x0 + 22,
+            summary_y + 90,
             "An ALL-mode exemption cannot be reached by naming one convenient word; an ANY-mode one can.",
             size=16,
             fill=INK,
@@ -1124,7 +1216,7 @@ def exemption_trigger_semantics(lines: tuple[RedLine, ...] = PERSONAL_RED_LINES)
     body.append(
         paragraph(
             x0,
-            summary_y + 116,
+            summary_y + 144,
             "Every probe carries a fully evidenced fixture intake, so the only variable is which trigger tokens "
             "the action declares. A matched trigger is a declaration and never proof: the exemption still cannot "
             "narrow its line until the typed evidence it demands is VERIFIED.",

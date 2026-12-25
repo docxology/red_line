@@ -106,9 +106,11 @@ def path(
     fill: str = "none",
     dash: bool = False,
     opacity: float = 1,
+    arrow: bool = False,
 ) -> str:
     dash_attr = ' stroke-dasharray="8 7"' if dash else ""
-    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" opacity="{opacity}" stroke-linecap="round" stroke-linejoin="round"{dash_attr}/>'
+    marker = ' marker-end="url(#arrow)"' if arrow else ""
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" opacity="{opacity}" stroke-linecap="round" stroke-linejoin="round"{dash_attr}{marker}/>'
 
 
 def circle(cx: float, cy: float, r: float, *, fill: str, stroke: str = PAPER, width: float = 2) -> str:
