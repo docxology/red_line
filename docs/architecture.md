@@ -72,13 +72,14 @@ terminal adapters rather than cycle-forming dependencies. The
 root package re-exports the public API; no module imports the sibling template
 engine.
 
-`release/` is the one subpackage that performs I/O by design: `provenance`
-hashes files and shells out to `git`, `snapshot` writes
-`output/data/release_inputs.json`, `manifest` reads the validation reports back,
-and `determinism` invokes the sibling template's render stages twice and
-compares the results. That I/O is the point of the subpackage; the domain path
-from `model` through `oversight` stays pure, and the sibling template is reached
-only as a subprocess, never as an import.
+`release/`, `figures/`, and the file-reading validators under `contracts/`
+perform I/O by design: `provenance` hashes files and shells out to `git`,
+`snapshot` writes `output/data/release_inputs.json`, `manifest` reads the
+validation reports back, `determinism` invokes the sibling template's render
+stages twice and compares the results, and `figures` writes SVG/PNG output and
+runs `rsvg-convert`. That I/O is the point of those boundary layers; the
+domain path from `model` through `oversight` stays pure, and the sibling
+template is reached only as a subprocess, never as an import.
 
 ## Registry integrity
 

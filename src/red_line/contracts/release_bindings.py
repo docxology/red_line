@@ -11,6 +11,32 @@ from red_line import PERSONAL_RED_LINES, __version__
 from red_line.canary import registry_hash
 
 
+RENDERED_SURFACES = (
+    Path("output") / "web" / "index.html",
+    Path("output") / "pdf" / "_combined_manuscript.md",
+)
+
+
+def rendered_surface_errors(root: Path) -> list[str]:
+    """Report missing or stale rendered surfaces relative to the package version."""
+
+    candidates = [root / relative for relative in RENDERED_SURFACES]
+    missing = [str(path.relative_to(root)) for path in candidates if not path.exists()]
+    if missing:
+        return [f"required rendered surfaces are missing: {missing}"]
+    stale = [
+        str(path.relative_to(root))
+        for path in candidates
+        if __version__ not in path.read_text(encoding="utf-8", errors="replace")
+    ]
+    if stale:
+        return [
+            f"stale rendered output does not carry package version {__version__}: {stale}; "
+            "re-render with --render or remove the ignored output/ tree"
+        ]
+    return []
+
+
 def _normal(text: str) -> str:
     text = re.sub(r"<[^>]+>", " ", text)
     return " ".join(text.replace("\u2011", "-").replace("*", " ").split())
@@ -51,24 +77,15 @@ def validate_release_bindings(root: Path, *, require_rendered: bool = False) -> 
         errors.append("CITATION: version field is not bound")
     if f"version: {__version__}" not in skill:
         errors.append("SKILL.md: frontmatter version is not bound to the package version")
+    if f"at version `{__version__}`" not in beacon:
+        errors.append(f"beacon: version {__version__} is not bound")
     if digest not in beacon or digest != fixture.get("registry_digest"):
         errors.append("registry digest is not bound consistently to beacon and fixture")
     match = re.search(r"`([0-9a-f]{8})…([0-9a-f]{6})`", readme)
     if not match or (match.group(1), match.group(2)) != (digest[:8], digest[-6:]):
         errors.append("README truncated registry digest is stale")
     if require_rendered:
-        rendered_candidates = (
-            root / "output" / "web" / "index.html",
-            root / "output" / "pdf" / "_combined_manuscript.md",
-        )
-        missing_rendered = [str(path.relative_to(root)) for path in rendered_candidates if not path.exists()]
-        if missing_rendered:
-            errors.append(f"required rendered surfaces are missing: {missing_rendered}")
-        rendered = [path for path in rendered_candidates if path.exists()]
-        if rendered and not all(
-            __version__ in path.read_text(encoding="utf-8", errors="replace") for path in rendered
-        ):
-            errors.append("rendered metadata does not carry the package version")
+        errors.extend(rendered_surface_errors(root))
     normalized = _normal(beacon)
     for line in PERSONAL_RED_LINES:
         marker = f"## {line.id} —"

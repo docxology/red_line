@@ -506,7 +506,10 @@ def test_validate_release_bindings_detects_stale_rendered_metadata(tmp_path: Pat
         encoding="utf-8",
     )
     errors = validate_release_bindings(tmp_path, require_rendered=True)
-    assert "rendered metadata does not carry the package version" in errors
+    assert errors == [
+        f"stale rendered output does not carry package version {release_bindings_module.__version__}: "
+        "['output/web/index.html']; re-render with --render or remove the ignored output/ tree"
+    ]
 
 
 def test_validate_release_bindings_detects_installed_version_mismatch(tmp_path: Path):
