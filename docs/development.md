@@ -275,7 +275,8 @@ output:
 - Script tests (`tests/canary/test_scripts.py`) invoke the real
   `scripts/*.py` entrypoints and read real files (`canary_committed.json`).
 
-`src/red_line/release/` is the one subpackage that does I/O, and its tests stay
+`src/red_line/release/`, `src/red_line/figures/`, and the file-reading
+validators under `src/red_line/contracts/` perform I/O, and their tests stay
 real rather than mocked by construction:
 
 - `tests/release/test_provenance.py` runs real `git init`, `add`, and `commit`

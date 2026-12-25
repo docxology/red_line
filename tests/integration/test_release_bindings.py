@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from red_line import __version__
 from red_line.contracts import (
     validate_claim_register,
     validate_proposed_red_lines,
@@ -15,6 +16,7 @@ from red_line.contracts import (
     validate_source_claims,
     validate_visual_bindings,
 )
+from red_line.contracts.release_bindings import rendered_surface_errors
 from red_line.release import (
     build_manifest,
     render_validation,
@@ -74,7 +76,78 @@ def test_beacon_metadata_and_registry_bindings_are_complete():
         ]
         pytest.skip(f"no rendered surfaces in this checkout: {missing}")
 
-    assert validate_release_bindings(ROOT, require_rendered=True) == []
+    errors = validate_release_bindings(ROOT, require_rendered=True)
+    if errors:
+        # A local checkout may retain gitignored renders from an earlier
+        # package version. That is stale ignored output, not a source defect.
+        assert errors == rendered_surface_errors(ROOT)
+        assert all("stale rendered output" in error for error in errors)
+        pytest.skip("stale rendered output; re-render or remove the ignored output/ tree")
+    assert errors == []
+
+
+def test_rendered_surface_errors_distinguish_stale_output(tmp_path: Path):
+    for relative in RENDERED_SURFACES:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("old render without the current version", encoding="utf-8")
+
+    assert rendered_surface_errors(tmp_path) == [
+        f"stale rendered output does not carry package version {__version__}: "
+        "['output/web/index.html', 'output/pdf/_combined_manuscript.md']; "
+        "re-render with --render or remove the ignored output/ tree"
+    ]
+
+
+def test_rendered_surface_errors_accept_current_version(tmp_path: Path):
+    for relative in RENDERED_SURFACES:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"red_line {__version__}", encoding="utf-8")
+
+    assert rendered_surface_errors(tmp_path) == []
+
+
+def _stage_binding_tree(tmp_path: Path) -> None:
+    for relative in (
+        "docs/manuscript/09_red_lines.md",
+        "docs/manuscript/config.yaml",
+        "README.md",
+        "CITATION.cff",
+        "pyproject.toml",
+        ".agents/skills/personal-red-lines/SKILL.md",
+        "tests/fixtures/canary_committed.json",
+    ):
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / relative, destination)
+
+
+def test_release_bindings_detect_beacon_version_drift(tmp_path: Path):
+    _stage_binding_tree(tmp_path)
+    beacon = tmp_path / "docs" / "manuscript" / "09_red_lines.md"
+    beacon.write_text(
+        beacon.read_text(encoding="utf-8").replace(f"at version `{__version__}`", "at version `0.0.0`"),
+        encoding="utf-8",
+    )
+
+    assert validate_release_bindings(tmp_path) == [f"beacon: version {__version__} is not bound"]
+
+
+def test_maintained_surfaces_do_not_understate_runtime_io():
+    surfaces = {
+        "pyproject.toml": (ROOT / "pyproject.toml").read_text(encoding="utf-8"),
+        "docs/architecture.md": (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8"),
+        "docs/development.md": (ROOT / "docs" / "development.md").read_text(encoding="utf-8"),
+    }
+    forbidden = (
+        "Pure-stdlib package (dataclasses, enum, hashlib, json, datetime, collections)",
+        "is the one subpackage that performs I/O",
+        "is the one subpackage that does I/O",
+    )
+    for label, text in surfaces.items():
+        for phrase in forbidden:
+            assert phrase not in text, f"{label} still contains understated runtime claim: {phrase}"
 
 
 def test_proposed_candidate_ledger_remains_non_adopted():

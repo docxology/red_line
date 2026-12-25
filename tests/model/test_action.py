@@ -43,6 +43,8 @@ def test_outside_scope_false_when_verified_exemption_applies():
         "https://example.test/case?token=raw-secret",
         "mailto:person@example.com",
         "case://person/123-45-6789",
+        "sk-1234567890abcdef",
+        "https://example.test/case?key=sk-1234567890abcdef",
     ],
 )
 def test_evidence_reference_rejects_secret_or_raw_personal_identifier(reference: str):
@@ -54,6 +56,25 @@ def test_evidence_reference_rejects_secret_or_raw_personal_identifier(reference:
             status=EvidenceStatus.VERIFIED,
             recorded_on="2026-07-17",
         )
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        "docs://risk-assessment",
+        "case://task-force/12",
+        "https://example.org/risk-register",
+    ],
+)
+def test_evidence_reference_accepts_words_containing_sk_dash(reference: str):
+    record = EvidenceRecord(
+        kind=EvidenceKind.PURPOSE,
+        reference=reference,
+        summary="reviewable purpose record",
+        status=EvidenceStatus.VERIFIED,
+        recorded_on="2026-07-17",
+    )
+    assert record.reference == reference
 
 
 def test_proposed_action_rejects_missing_or_untyped_context_and_scope():

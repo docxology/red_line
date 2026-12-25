@@ -14,7 +14,8 @@ REQUIRED_EVIDENCE_KINDS: tuple[EvidenceKind, ...] = tuple(EvidenceKind)
 DEFAULT_EVIDENCE_MAX_AGE_DAYS = 180
 NOT_APPLICABLE = "not_applicable"
 _MISSING_VALUES = frozenset({"", "unknown", "unspecified", "tbd", "unclear"})
-_SENSITIVE_REFERENCE_MARKERS = frozenset({"password=", "token=", "secret=", "bearer ", "sk-"})
+_SENSITIVE_REFERENCE_MARKERS = frozenset({"password=", "token=", "secret=", "bearer "})
+_RAW_SECRET_KEY = re.compile(r"(?:^|[^a-z0-9])sk-[a-z0-9_-]{12,}", re.IGNORECASE)
 _RAW_PERSONAL_REFERENCE = re.compile(r"(?:\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|\b\d{3}-\d{2}-\d{4}\b)")
 
 
@@ -38,7 +39,9 @@ class EvidenceRecord:
         _require_scalar_strings((self.reference, self.summary, self.recorded_on))
         if not self.reference.strip() or not self.summary.strip():
             raise ValueError("evidence reference and summary are required")
-        if any(marker in self.reference.casefold() for marker in _SENSITIVE_REFERENCE_MARKERS):
+        if any(marker in self.reference.casefold() for marker in _SENSITIVE_REFERENCE_MARKERS) or _RAW_SECRET_KEY.search(
+            self.reference
+        ):
             raise ValueError("evidence references must not contain raw secret material")
         if _RAW_PERSONAL_REFERENCE.search(self.reference):
             raise ValueError("evidence references must not contain raw personal identifiers")
