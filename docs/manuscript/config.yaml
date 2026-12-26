@@ -1,57 +1,52 @@
-# red_line — manuscript configuration.
-# A versioned personal red-line framework (beacon + canary) for development work.
-
 paper:
-  title: "Personal Red Lines for Development"
-  subtitle: "An Evidence-Gated Personal Security Boundary and Explicit No Document for Dual-Use Development"
-  version: "0.5.2"
-  date: "2026-11-09"
-  description: "A personal security boundary and explicit No document for dual-use development."
+  title: Personal Red Lines for Development
+  subtitle: An Evidence-Gated Personal Security Boundary and Explicit No Document
+    for Dual-Use Development
+  version: 0.5.2
+  date: '2026-11-09'
+  description: A personal security boundary and explicit No document for dual-use
+    development.
   cover:
-    image: "assets/cover/red_line_cover.png"
-    alt: "Abstract editorial diagram of a red boundary, an amber signal, and a separated witness mark on a warm paper field."
-
+    image: assets/cover/red_line_cover.png
+    alt: Abstract editorial diagram of a red boundary, an amber signal, and a separated
+      witness mark on a warm paper field.
 authors:
-  - name: "Daniel Ari Friedman"
-    orcid: "0000-0001-6232-9096"
-    email: "daniel@activeinference.institute"
-    affiliation: "Active Inference Institute"
-    corresponding: true
-
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
+  email: daniel@activeinference.institute
+  affiliation: Active Inference Institute
+  corresponding: true
 publication:
-  archived_version: "0.5.1"
-  archived_version_doi: "10.5281/zenodo.24069256"
-  github_repository: "docxology/red_line"
-  repository_url: "https://github.com/docxology/red_line"
-
+  archived_version: 0.5.1
+  archived_version_doi: 10.5281/zenodo.24069256
+  github_repository: docxology/red_line
+  repository_url: https://github.com/docxology/red_line
 keywords:
-  - "red lines"
-  - "AI governance"
-  - "dual-use"
-  - "cognitive security"
-  - "hash-based canary"
-  - "precommitment"
-  - "open science"
-  - "personal governance"
-  - "global political thought"
-  - "research ethics"
-  - "sociotechnical systems"
-
+- red lines
+- AI governance
+- dual-use
+- cognitive security
+- hash-based canary
+- precommitment
+- open science
+- personal governance
+- global political thought
+- research ethics
+- sociotechnical systems
 analysis:
   scripts:
-    - build_figures.py
-    - build_release_data.py
-
+  - build_figures.py
+  - build_release_data.py
 project_config:
   historical_archive:
-    doi: "10.5281/zenodo.21754240"
-    note: "Earlier historical archive identifier; not the current software or a standalone manuscript."
+    doi: 10.5281/zenodo.21754240
+    note: Earlier historical archive identifier; not the current software or a standalone
+      manuscript.
   source_framework:
-    author: "Alex Turner"
-    title: "A Red Line and Oversight Framework for Government AI Contracts"
-    url: "https://turntrout.com/red-line-framework"
-    date: "2026-07-15"
-
+    author: Alex Turner
+    title: A Red Line and Oversight Framework for Government AI Contracts
+    url: https://turntrout.com/red-line-framework
+    date: '2026-07-15'
 render:
   formats:
     pdf: true
@@ -59,25 +54,35 @@ render:
     slides: false
     docx: false
     epub: false
-
-# Layout knobs the renderer reads. They live under `rendering:`, not `render:`;
-# `render:` carries only the format switches, so a fraction placed there is
-# silently ignored (that is how the cover fraction below sat dead for a while).
-#
-# figure_height_fraction raises the height cap the renderer injects into every
-# \includegraphics. At the template default of 0.50 the taller plates are
-# scaled down until their in-figure labels fall below 6pt, which breaks the
-# "shape and text repeat the meaning" accessibility contract. 0.92 keeps the
-# declared width binding for every current figure; the gate in
-# tests/test_figure_legibility.py measures the result rather than trusting it.
 rendering:
   figure_height_fraction: 0.92
   front_matter_figure_height_fraction: 0.92
   cover_height_fraction: 0.56
-
 metadata:
-  language: "en-US"
-  license: "CC-BY-4.0 (prose); MIT (code)"
-  status: "living document — versioned and revisable; public diffability begins after release"
-  editorial_hero_image: "assets/cover/red_line_hero.png"
-  geometry: "left=0.33in,right=0.33in,top=0.55in,bottom=0.55in"
+  language: en-US
+  license: CC-BY-4.0 (prose); MIT (code)
+  status: living document — versioned and revisable; public diffability begins after
+    release
+  editorial_hero_image: assets/cover/red_line_hero.png
+  geometry: left=0.33in,right=0.33in,top=0.55in,bottom=0.55in
+files:
+- 00_abstract.md
+- 01_introduction.md
+- 02_background_turner_framework.md
+- 02a_global_and_historical_scholarship.md
+- 02b_line_set_orientation.md
+- 02c_first_principles_design.md
+- 02d_operating_method.md
+- 03_adaptation_thesis.md
+- 04_standards.md
+- 05_deployment_tiers.md
+- 06_review_and_transparency.md
+- 07_durability_canary.md
+- 08_ambiguity_and_evaluation.md
+- 08a_formalism.md
+- 09_red_lines.md
+- 09a_registry_composition.md
+- 10_limitations.md
+- 11_conclusion.md
+- 99_references.md
+- preamble.md
