@@ -75,14 +75,29 @@ from .registry import (
 )
 from .version import PROJECT_VERSION
 from .oversight.findings import replay_finding
-from .oversight.intake import canonical_intake, intake_digest, action_from_snapshot, INTAKE_SCHEMA, EVALUATOR_ID
+from .oversight.intake import (
+    canonical_intake,
+    intake_digest,
+    action_from_snapshot,
+    INTAKE_SCHEMA,
+    EVALUATOR_ID,
+)
 
 __version__ = PROJECT_VERSION
 
 __all__ = [
-    "UNBOUND_REPORT_SCHEMA", "report_pointer_matches_finding", "envelope_contract_issues",
-    "envelope_finding_issues", "envelope_digest", "archive_envelope_issues", "replay_finding",
-    "canonical_intake", "intake_digest", "action_from_snapshot", "INTAKE_SCHEMA", "EVALUATOR_ID",
+    "UNBOUND_REPORT_SCHEMA",
+    "report_pointer_matches_finding",
+    "envelope_contract_issues",
+    "envelope_finding_issues",
+    "envelope_digest",
+    "archive_envelope_issues",
+    "replay_finding",
+    "canonical_intake",
+    "intake_digest",
+    "action_from_snapshot",
+    "INTAKE_SCHEMA",
+    "EVALUATOR_ID",
     "__version__",
     "SOURCE_FRAMEWORK",
     "SOURCE_URL",

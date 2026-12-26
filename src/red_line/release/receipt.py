@@ -17,13 +17,21 @@ BINDING_SCHEMA = "red-line.render-comparison-binding/1.0"
 
 def _comparison_issues(root: Path, report: dict) -> list[str]:
     issues = []
-    if (report.get("schema_version") != "2.0" or report.get("render_pass_count") != 2
-            or report.get("identical") is not True):
+    if (
+        report.get("schema_version") != "2.0"
+        or report.get("render_pass_count") != 2
+        or report.get("identical") is not True
+    ):
         issues.append("comparison requires two successful render passes, not a hash-only report")
     current = render_source_binding(root)
-    if (report.get("input_binding") != current or not current["source_revision"]
-            or not current["source_hashes"] or current["source_dirty"] is not False
-            or not current["template_revision"] or current["template_dirty"] is not False):
+    if (
+        report.get("input_binding") != current
+        or not current["source_revision"]
+        or not current["source_hashes"]
+        or current["source_dirty"] is not False
+        or not current["template_revision"]
+        or current["template_dirty"] is not False
+    ):
         issues.append("comparison source/renderer binding is unavailable, dirty or changed")
     artifacts = artifact_hashes(root)
     expected = report.get("second_pass_hashes")
@@ -93,9 +101,12 @@ def render_binding_issues(root: Path, report: dict) -> list[str]:
         binding = json.loads((root / BINDING_PATH).read_text())
     except (OSError, json.JSONDecodeError) as exc:
         return [*issues, f"final comparison binding unavailable: {exc}"]
-    if (not isinstance(binding, dict) or binding.get("schema") != BINDING_SCHEMA
-            or binding.get("comparison_sha256") != sha256_file(root / COMPARISON_PATH)
-            or binding.get("input_binding") != report.get("input_binding")
-            or binding.get("artifact_hashes") != artifact_hashes(root)):
+    if (
+        not isinstance(binding, dict)
+        or binding.get("schema") != BINDING_SCHEMA
+        or binding.get("comparison_sha256") != sha256_file(root / COMPARISON_PATH)
+        or binding.get("input_binding") != report.get("input_binding")
+        or binding.get("artifact_hashes") != artifact_hashes(root)
+    ):
         issues.append("final comparison binding disagrees with the current tree")
     return issues

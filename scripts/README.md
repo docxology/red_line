@@ -15,6 +15,7 @@ flowchart LR
   subgraph cli["CLI entrypoints (argument parsing, exit codes)"]
     canary["build_canary.py<br/>check_canary.py"]
     figures["build_figures.py"]
+    apidocs["build_api_docs.py"]
     validators["validate_*.py &times;5"]
     release["build_release_data.py<br/>build_release_manifest.py<br/>compare_render_artifacts.py"]
     gate["quality_gate.py"]
@@ -40,6 +41,7 @@ smoke — live in `red_line.release` (`tree_digest`, `wheel_smoke`), not inline.
 | [`build_canary.py`](build_canary.py) | Prints the dated canary statement and registry digest; `--json` matches the committed fixture serialization byte for byte. | `red_line.canary.issue_canary` | `uv run python scripts/build_canary.py [DATE] [--json]` |
 | [`check_canary.py`](check_canary.py) | Recomputes the registry hash and per-line digests against the committed prior; exit 0 means intact. | `red_line.canary.verify_canary` | `uv run python scripts/check_canary.py [--prior PATH] [--as-of DATE]` |
 | [`build_figures.py`](build_figures.py) | Writes eighteen deterministic SVGs, their PNG rasterizations, and `output/figures/figure_registry.json`. | `red_line.figures.build_figures` | `uv run python scripts/build_figures.py` |
+| [`build_api_docs.py`](build_api_docs.py) | Writes or checks `docs/api/index.md` from the package AST. | `docs/api/` authored pages and `src/red_line/` AST | `uv run python scripts/build_api_docs.py --write` / `--check` |
 | [`validate_source_claims.py`](validate_source_claims.py) | Checks the source/claim ledger against the manuscript citations. | `red_line.contracts.validate_source_claims` | `uv run python scripts/validate_source_claims.py` |
 | [`validate_claim_register.py`](validate_claim_register.py) | Binds `data/claim_register.json` to its prose table in `docs/claim-register.md`. | `red_line.contracts.validate_claim_register` | `uv run python scripts/validate_claim_register.py` |
 | [`validate_proposed_red_lines.py`](validate_proposed_red_lines.py) | Checks the candidate ledger and that every candidate remains non-adopted. | `red_line.contracts.validate_proposed_red_lines` | `uv run python scripts/validate_proposed_red_lines.py` |

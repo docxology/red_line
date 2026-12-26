@@ -192,7 +192,9 @@ def validate_source_claims(root: Path) -> list[str]:
     tokens = set(
         re.findall(
             r"@([A-Za-z0-9_:-]+)",
-            "\n".join(path.read_text(encoding="utf-8") for path in (root / "docs" / "manuscript").glob("*.md")),
+            "\n".join(
+                path.read_text(encoding="utf-8") for path in (root / "docs" / "manuscript").glob("*.md")
+            ),
         )
     )
     # pandoc-crossref prefixes plus the formalism-block prefixes consumed by

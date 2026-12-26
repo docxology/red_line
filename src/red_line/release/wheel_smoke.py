@@ -41,6 +41,7 @@ def wheel_smoke(root: Path) -> None:
             cwd=root,
         )
 
+
 def _run(command: list[str], *, cwd: Path) -> None:  # pragma: no cover
     """Execute one subprocess, failing on a non-zero exit."""
 

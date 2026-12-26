@@ -3,8 +3,6 @@
 
 ## [Unreleased]
 
-## [0.5.2] - 2026-12-26
-
 - Align repository metadata and docs with the docxology public-repository standard.
 
 ## 0.5.2 — 2026-11-09

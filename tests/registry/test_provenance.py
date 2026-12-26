@@ -93,8 +93,18 @@ def test_source_date_matches_the_bibliography_entry():
     entry = bib.split("@misc{turner2026redline,")[1].split("\n@")[0]
     year, month, day = SOURCE_DATE.split("-")
     months = (
-        "jan", "feb", "mar", "apr", "may", "jun",
-        "jul", "aug", "sep", "oct", "nov", "dec",
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "may",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "oct",
+        "nov",
+        "dec",
     )
 
     assert f"year         = {{{year}}}" in entry

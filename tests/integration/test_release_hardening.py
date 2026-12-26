@@ -30,7 +30,9 @@ def test_source_claim_validation_rejects_unknown_and_url_less_citations(tmp_path
         "@article{known,\n  title = {Known}\n}\n",
         encoding="utf-8",
     )
-    (tmp_path / "docs" / "manuscript" / "01_text.md").write_text("Cites @known and @unknown.\n", encoding="utf-8")
+    (tmp_path / "docs" / "manuscript" / "01_text.md").write_text(
+        "Cites @known and @unknown.\n", encoding="utf-8"
+    )
     (tmp_path / "docs" / "research-method.md").write_text("\n", encoding="utf-8")
     errors = validate_source_claims(tmp_path)
     assert any("unknown bibliography keys" in error for error in errors)

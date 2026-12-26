@@ -1,17 +1,28 @@
-# Verification — compliance-red_line
+# Verification — red_line
 
 Run these checks from a clean checkout:
 
 ```bash
-python -m pytest -q
+uv run --no-sync python scripts/build_api_docs.py --check
+uv run --no-sync python scripts/build_figures.py
+uv run --no-sync python scripts/validate_visual_bindings.py
+uv run --no-sync python scripts/validate_source_claims.py
+uv run --no-sync python scripts/validate_claim_register.py
+uv run --no-sync python scripts/validate_proposed_red_lines.py
+uv run --no-sync python scripts/validate_release_bindings.py
+uv run --no-sync python scripts/check_canary.py --as-of 2026-11-09
+uv run --no-sync python -m pytest -q
 ```
 
 | Surface | Verified by |
 | --- | --- |
 | Tests | `python -m pytest -q` |
-| Manuscript sources | files listed in `docs/manuscript/config.yaml` exist, are non-empty, and contain no unresolved placeholders |
+| API reference | `scripts/build_api_docs.py --check` |
+| Manuscript sources and figures | `scripts/build_figures.py` and `scripts/validate_visual_bindings.py` |
+| Claim and release bindings | `scripts/validate_source_claims.py`, `scripts/validate_claim_register.py`, `scripts/validate_proposed_red_lines.py`, `scripts/validate_release_bindings.py` |
+| Canary | `scripts/check_canary.py --as-of 2026-11-09` |
 | Documentation | `docs/` pages and local links resolve |
-| Versioning | version `0.5.2` is consistent across metadata files |
+| Versioning | version `0.5.2` is consistent across `pyproject.toml`, `src/red_line/version.py`, `CITATION.cff`, and `CHANGELOG.md` |
 
 ## Expected results
 

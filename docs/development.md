@@ -52,7 +52,8 @@ One command is the full self-test:
 
 `scripts/validate_visual_bindings.py` reads the generated `output/figures/`
 tree, so run `scripts/build_figures.py` before it on a clean checkout;
-`scripts/quality_gate.py` performs that ordering automatically. The other four
+`scripts/quality_gate.py` performs that ordering automatically. `scripts/build_api_docs.py --check`
+verifies that `docs/api/index.md` matches the package AST. The other four
 `scripts/validate_*.py` wrappers need no generated inputs.
 
 A green run means the artifact is internally consistent (beacon prose pinned to
@@ -131,8 +132,8 @@ and `VIRTUAL_ENV` to avoid rebuilding the project environment as the engine.
 For the current engine's full core pipeline, use a real project checkout named
 `red_line` under the detached engine's `projects/working/` directory; its held
 fingerprints reject a symlinked project root. Run the release gate from that
-checkout. Set `TEMPLATE_ROOT_PYTHON` to the absolute prepared external engine
-interpreter. The declared `analysis.scripts` runs figure generation followed by
+checkout. Set `RED_LINE_TEMPLATE_ENVIRONMENT` to the absolute path of a prepared
+uv environment for the external engine interpreter. The declared `analysis.scripts` runs figure generation followed by
 the release-input snapshot. Contract validators, package checks and render
 comparison remain explicit parts of the outer quality gate rather than being
 rediscovered recursively as analysis scripts.

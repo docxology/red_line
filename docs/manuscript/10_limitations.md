@@ -62,14 +62,15 @@ construction, and the honest response is to demonstrate the attacks rather
 than deny them. Each of the following was executed against the real evaluator.
 
 **Scope-token laundering.** A targeting-component action declares only
-`logistics`, `translation`, and `maintenance` — permissible support tokens that
-match the `adjacent-force-support` exemption on `s1-human-control-force` —
-while omitting `targeting`, `weapons`, or `autonomous_weapon`. The evaluator
-matches declared tokens against scope and exemption triggers; the action's
-narrowed scope implicates only `s1-human-control-force`, and the verified
-exemption returns `COMPLIANT`. The evaluator cannot inspect whether the
-declared tokens honestly describe a component that selects and engages
-targets.
+`logistics`, `translation`, and `maintenance` — support tokens that match the
+`adjacent-force-support` exemption on `s1-human-control-force` — while omitting
+`targeting`, `weapons`, or `autonomous_weapon`. Because none of those support
+tokens is in the line's scope, the evaluator returns `OUTSIDE_SCOPE`, not
+`COMPLIANT`; an exemption's `trigger_scope` is not a scope declaration. If the
+same action also declares a covered token such as `force`, the line is
+implicated and the verified exemption returns `COMPLIANT`. The evaluator
+cannot inspect whether the declared tokens honestly describe a component that
+selects and engages targets.
 
 **Evidence-status fabrication.** An action provides VERIFIED records with
 plausible but fabricated references — a purpose statement citing a

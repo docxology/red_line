@@ -121,6 +121,8 @@ def test_proposed_action_rejects_all_untyped_constructor_fields():
         ProposedAction("write docs", frozenset({"documentation"}), context, tier="hosted")
     with pytest.raises(TypeError, match="ambiguous"):
         ProposedAction("write docs", frozenset({"documentation"}), context, ambiguous="no")
+
+
 def test_review_stale_duplicate_blocks_completeness():
     from dataclasses import replace
     from datetime import date
@@ -137,9 +139,13 @@ def test_decision_trace_is_typed_and_immutable():
 
     entry = LineDecision("line", ["scope"], [], [], False)
     assert entry.coverage_hits == ("scope",)
-    for changes, error in (({"line_id": ""}, ValueError), ({"below_tier_floor": "yes"}, TypeError),
-                           ({"coverage_hits": "scope"}, TypeError), ({"coverage_hits": ("",)}, ValueError),
-                           ({"coverage_hits": ("a", "a")}, ValueError)):
+    for changes, error in (
+        ({"line_id": ""}, ValueError),
+        ({"below_tier_floor": "yes"}, TypeError),
+        ({"coverage_hits": "scope"}, TypeError),
+        ({"coverage_hits": ("",)}, ValueError),
+        ({"coverage_hits": ("a", "a")}, ValueError),
+    ):
         with pytest.raises(error):
             replace(entry, **changes)
     from red_line import ActionAssessment, review_engagement

@@ -6,7 +6,14 @@ from dataclasses import asdict
 import hashlib
 import json
 
-from ..model import ActionContext, EvidenceKind, EvidenceRecord, EvidenceStatus, ProposedAction, DeploymentTier
+from ..model import (
+    ActionContext,
+    EvidenceKind,
+    EvidenceRecord,
+    EvidenceStatus,
+    ProposedAction,
+    DeploymentTier,
+)
 
 INTAKE_SCHEMA = "red-line.intake/1.0"
 EVALUATOR_ID = "red_line.evaluate_action/2"
@@ -21,9 +28,12 @@ def canonical_intake(action: ProposedAction) -> str:
         for record in action.context.evidence
     ]
     payload = {
-        "schema_version": INTAKE_SCHEMA, "description": action.description,
-        "scope": sorted(action.scope), "tier": action.tier.value,
-        "ambiguous": action.ambiguous, "context": context,
+        "schema_version": INTAKE_SCHEMA,
+        "description": action.description,
+        "scope": sorted(action.scope),
+        "tier": action.tier.value,
+        "ambiguous": action.ambiguous,
+        "context": context,
     }
     return json.dumps(payload, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
 
@@ -39,13 +49,21 @@ def action_from_snapshot(snapshot: str) -> ProposedAction:
     if payload["schema_version"] != INTAKE_SCHEMA:
         raise ValueError("unsupported intake schema")
     context = payload["context"]
-    evidence = tuple(EvidenceRecord(
-        kind=EvidenceKind(record["kind"]), reference=record["reference"], summary=record["summary"],
-        status=EvidenceStatus(record["status"]), recorded_on=record["recorded_on"],
-    ) for record in context["evidence"])
+    evidence = tuple(
+        EvidenceRecord(
+            kind=EvidenceKind(record["kind"]),
+            reference=record["reference"],
+            summary=record["summary"],
+            status=EvidenceStatus(record["status"]),
+            recorded_on=record["recorded_on"],
+        )
+        for record in context["evidence"]
+    )
     candidate = ProposedAction(
-        description=payload["description"], scope=frozenset(payload["scope"]),
-        tier=DeploymentTier(payload["tier"]), ambiguous=payload["ambiguous"],
+        description=payload["description"],
+        scope=frozenset(payload["scope"]),
+        tier=DeploymentTier(payload["tier"]),
+        ambiguous=payload["ambiguous"],
         context=ActionContext(**{**context, "evidence": evidence}),
     )
     if canonical_intake(candidate) != snapshot:

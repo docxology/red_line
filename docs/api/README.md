@@ -4,7 +4,8 @@ Red Line is a Python 3.11+ package with no runtime dependencies. Import
 supported names from [`red_line`](../../src/red_line/__init__.py); the
 package's `__all__` is the public import inventory. The pages below group those
 names by the module that implements them and record the behavior callers rely
-on.
+on; the generated [API index](index.md) lists every module and public symbol
+from the package source.
 
 | Task | Reference |
 | --- | --- |

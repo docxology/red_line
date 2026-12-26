@@ -36,6 +36,9 @@ jobs:
       # The non-render gate needs no docxology/template checkout. The render
       # comparison and strict manifest stay manual because they require a
       # separate pinned template engine checkout.
+      - name: Check generated API docs
+        run: uv run --no-sync python scripts/build_api_docs.py --check
+
       - name: Run the project quality gate
         run: uv run --no-sync python scripts/quality_gate.py --as-of "$(date -u +%F)"
 

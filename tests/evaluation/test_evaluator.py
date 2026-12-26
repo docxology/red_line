@@ -82,6 +82,31 @@ def test_carve_out_only_is_compliant():
     assert any(rl.id == "s1-human-control-force" for rl in result.implicated)
 
 
+def test_scope_token_laundering_support_tokens_alone_are_outside_scope():
+    """Support tokens are exemption triggers, not a scope declaration."""
+
+    action = make_action(
+        description="Targeting component support work",
+        scope=frozenset({"logistics", "translation", "maintenance"}),
+    )
+    result = evaluate_action(action)
+    assert result.classification is Classification.OUTSIDE_SCOPE
+    assert result.implicated == ()
+    assert "no red line implicated" in " ".join(result.reasons)
+
+
+def test_scope_token_laundering_with_covered_token_returns_compliant():
+    """A covered token plus verified support exemption narrows the line."""
+
+    action = make_action(
+        description="Force component support work",
+        scope=frozenset({"force", "logistics", "translation", "maintenance"}),
+    )
+    result = evaluate_action(action)
+    assert result.classification is Classification.COMPLIANT
+    assert any(rl.id == "s1-human-control-force" for rl in result.implicated)
+
+
 def test_ambiguous_intake_blocks_before_policy_matching():
     action = make_action(
         description="Surveillance-adjacent research, scope unclear",

@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     # clean checkout rather than depending on a developer's prior output tree.
     _run(figure_command)
     _run([python, "scripts/validate_visual_bindings.py"])
+    _run([python, "scripts/build_api_docs.py", "--check"])
     _run([python, "-m", "ruff", "check", "."])
     _run([python, "-m", "pytest", "tests/", "--cov=red_line", "--cov-fail-under=90"])
     _run([python, "scripts/validate_source_claims.py"])

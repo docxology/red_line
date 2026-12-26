@@ -126,9 +126,7 @@ def test_the_named_applied_exemption_is_the_one_the_evaluator_reports():
         for match in [re.search(r"narrowed by verified exemption ([a-z0-9-]+)", reason)]
         if match
     }
-    unexempted = {
-        reason.split(":", 1)[0] for reason in assessment.reasons if "not exempted" in reason
-    }
+    unexempted = {reason.split(":", 1)[0] for reason in assessment.reasons if "not exempted" in reason}
 
     assert applied, "no exemption was applied; this binding would be vacuous"
     assert assessment.classification is Classification.NON_COMPLIANT
@@ -141,9 +139,7 @@ def test_the_named_applied_exemption_is_the_one_the_evaluator_reports():
         assert f"`{line_id}`" in body
 
     # The wrong id must be absent, not merely unmentioned alongside the right one.
-    every_exemption = {
-        exemption.id for line in PERSONAL_RED_LINES for exemption in line.exemptions
-    }
+    every_exemption = {exemption.id for line in PERSONAL_RED_LINES for exemption in line.exemptions}
     for exemption_id in sorted(every_exemption - applied):
         assert f"`{exemption_id}` exemption is satisfied" not in body
 

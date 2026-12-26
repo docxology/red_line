@@ -79,7 +79,7 @@ def _composition() -> str:
 
 
 def test_severity_prose_matches_the_severity_distribution() -> None:
-    """"two CANARY, one ABSOLUTE, four STRONG" is recomputed, not asserted."""
+    """ "two CANARY, one ABSOLUTE, four STRONG" is recomputed, not asserted."""
 
     match = re.search(
         r"divide by severity into (\w+) `CANARY` lines, (\w+) `ABSOLUTE` line, "
@@ -96,7 +96,7 @@ def test_severity_prose_matches_the_severity_distribution() -> None:
 
 
 def test_tier_floor_prose_matches_the_tier_floor_distribution() -> None:
-    """"two hosted, three connected, two air_gapped" is recomputed."""
+    """ "two hosted, three connected, two air_gapped" is recomputed."""
 
     match = re.search(
         r"divide into (\w+) lines whose floor is `hosted`, (\w+) at `connected`, "
@@ -138,7 +138,7 @@ def test_orthogonality_claim_is_a_joint_fact_not_two_marginals() -> None:
 
 
 def test_structural_range_prose_matches_line_summaries() -> None:
-    """"three to six tokens", "two or three" carve-outs and exemptions derive."""
+    """ "three to six tokens", "two or three" carve-outs and exemptions derive."""
 
     body = _composition()
     summaries = line_summaries()
@@ -166,9 +166,9 @@ def test_all_mode_exemption_owners_are_exactly_the_lines_named() -> None:
 
     assert owners == {"s1-human-control-force", "s2-untargeted-profiling", "downstream-transfer"}
     assert owners <= named
-    assert all(
-        summary.all_mode_count == 1 for summary in line_summaries() if summary.line_id in owners
-    ), "'one each' must hold per named line"
+    assert all(summary.all_mode_count == 1 for summary in line_summaries() if summary.line_id in owners), (
+        "'one each' must hold per named line"
+    )
 
 
 # --------------------------------------------------------------------------
@@ -208,11 +208,7 @@ def test_the_bound_surface_list_covers_every_file_that_states_the_count() -> Non
 
     word = NUMBER_WORDS[len(PERSONAL_RED_LINES)]
     pattern = re.compile(rf"\b{word}\b[^.]{{0,40}}\b(lines|refusals|No's|personal)\b")
-    found = {
-        path.name
-        for path in sorted(MANUSCRIPT.glob("*.md"))
-        if pattern.search(_flat(path))
-    }
+    found = {path.name for path in sorted(MANUSCRIPT.glob("*.md")) if pattern.search(_flat(path))}
 
     assert found, "scan set is empty; the gate would be vacuous"
     assert found == set(LINE_COUNT_SURFACES)
@@ -244,16 +240,18 @@ def test_canary_section_truncated_digest_matches_the_registry_hash() -> None:
 
 
 def test_canary_section_line_count_phrase_matches_the_registry() -> None:
-    """"the current seven lines yield the pinned digest" is recomputed."""
+    """ "the current seven lines yield the pinned digest" is recomputed."""
 
-    match = re.search(r"the current (\w+) lines yield the pinned digest", _flat(MANUSCRIPT / "07_durability_canary.md"))
+    match = re.search(
+        r"the current (\w+) lines yield the pinned digest", _flat(MANUSCRIPT / "07_durability_canary.md")
+    )
 
     assert match is not None, "the canary section must state the line count"
     assert match.group(1) == NUMBER_WORDS[len(PERSONAL_RED_LINES)]
 
 
 def test_evidence_dimension_count_in_the_conclusion_matches_the_enum() -> None:
-    """"nine evidence dimensions" equals the live EvidenceKind enum."""
+    """ "nine evidence dimensions" equals the live EvidenceKind enum."""
 
     from red_line.model import EvidenceKind
 

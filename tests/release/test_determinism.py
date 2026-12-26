@@ -31,11 +31,13 @@ PDF_KEY = "output/pdf/manuscript.pdf"
 
 def _small_pdf(text: str = "bound text") -> bytes:
     stream = f"BT /F1 12 Tf 20 100 Td ({text}) Tj ET".encode()
-    objects = [b"<< /Type /Catalog /Pages 2 0 R >>",
-               b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
-               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-               b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream"]
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        b"<< /Length " + str(len(stream)).encode() + b" >>\nstream\n" + stream + b"\nendstream",
+    ]
     payload = b"%PDF-1.4\n"
     offsets = [0]
     for index, obj in enumerate(objects, 1):
@@ -52,9 +54,12 @@ def receipt_tree(tmp_path, monkeypatch):
     root = tmp_path / "red_line"
     template = tmp_path / "template"
     environment = os.environ | {
-        "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
-        "GIT_AUTHOR_NAME": "Receipt test", "GIT_AUTHOR_EMAIL": "receipt@example.invalid",
-        "GIT_COMMITTER_NAME": "Receipt test", "GIT_COMMITTER_EMAIL": "receipt@example.invalid",
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_AUTHOR_NAME": "Receipt test",
+        "GIT_AUTHOR_EMAIL": "receipt@example.invalid",
+        "GIT_COMMITTER_NAME": "Receipt test",
+        "GIT_COMMITTER_EMAIL": "receipt@example.invalid",
     }
     for repo in (root, template):
         repo.mkdir()
@@ -87,17 +92,29 @@ class TestRenderReceipt:
     def test_committed_input_changes_during_comparison_are_rejected(self, receipt_tree, changed_pass):
         root, _, _, _ = receipt_tree
         calls = 0
+
         def render():
             nonlocal calls
             calls += 1
             if calls == changed_pass:
                 (root / "source.txt").write_text("changed during comparison")
                 subprocess.run(
-                    ["git", "-C", str(root), "-c", "user.name=Receipt test",
-                     "-c", "user.email=receipt@example.invalid", "commit", "-qam", "change"],
-                    check=True, env=os.environ | {"GIT_CONFIG_GLOBAL": os.devnull,
-                                                 "GIT_CONFIG_NOSYSTEM": "1"},
+                    [
+                        "git",
+                        "-C",
+                        str(root),
+                        "-c",
+                        "user.name=Receipt test",
+                        "-c",
+                        "user.email=receipt@example.invalid",
+                        "commit",
+                        "-qam",
+                        "change",
+                    ],
+                    check=True,
+                    env=os.environ | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"},
                 )
+
         with pytest.raises(RuntimeError, match="changed during"):
             compare_artifacts(root, render=render)
 
@@ -126,6 +143,7 @@ class TestRenderReceipt:
 
         root, _, path, custody = receipt_tree
         template = Path(os.environ["RED_LINE_TEMPLATE_ROOT"])
+
         def pipeline():
             _clean_and_rebuild(root)
             if mutation == "source":
@@ -135,7 +153,12 @@ class TestRenderReceipt:
             elif mutation == "pdf":
                 (root / PDF_KEY).write_bytes(_small_pdf("different text"))
             else:
-                _artifact(root, "output/web/index.html" if mutation == "html" else "output/web/extra.html", "changed")
+                _artifact(
+                    root,
+                    "output/web/index.html" if mutation == "html" else "output/web/extra.html",
+                    "changed",
+                )
+
         with pytest.raises(RuntimeError, match="binding|artifact"):
             finalize_render_pipeline(root, pipeline, custody)
         assert not path.exists()
@@ -145,18 +168,27 @@ class TestRenderReceipt:
 
         root, _, path, custody = receipt_tree
         original = path.read_bytes()
+
         def pipeline():
             _clean_and_rebuild(root)
             raise ValueError("deliberate pipeline failure")
+
         with pytest.raises(RuntimeError, match="preserved") as error:
             finalize_render_pipeline(root, pipeline, custody)
         assert isinstance(error.value.__cause__, ValueError)
         assert (custody / path.name).read_bytes() == original
         assert not path.exists()
 
-    @pytest.mark.parametrize("field,value", [("render_pass_count", 0), ("schema_version", "1.0"),
-                                              ("identical", False), ("input_binding", {}),
-                                              ("second_pass_hashes", {})])
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("render_pass_count", 0),
+            ("schema_version", "1.0"),
+            ("identical", False),
+            ("input_binding", {}),
+            ("second_pass_hashes", {}),
+        ],
+    )
     def test_unbound_or_hash_only_reports_are_rejected(self, receipt_tree, field, value):
         from red_line.release import finalize_render_pipeline
 
@@ -166,8 +198,21 @@ class TestRenderReceipt:
         with pytest.raises(RuntimeError):
             finalize_render_pipeline(root, lambda: pytest.fail("pipeline must not run"), custody)
 
-    @pytest.mark.parametrize("mutation", ["missing", "malformed", "shape", "receipt", "source", "artifact",
-                                         "binding_schema", "binding_digest", "binding_source", "binding_artifacts"])
+    @pytest.mark.parametrize(
+        "mutation",
+        [
+            "missing",
+            "malformed",
+            "shape",
+            "receipt",
+            "source",
+            "artifact",
+            "binding_schema",
+            "binding_digest",
+            "binding_source",
+            "binding_artifacts",
+        ],
+    )
     def test_final_binding_detects_later_mutation(self, receipt_tree, mutation):
         from red_line.release import finalize_render_pipeline, render_binding_issues
 
@@ -186,8 +231,12 @@ class TestRenderReceipt:
             (root / "source.txt").write_text("changed")
         elif mutation.startswith("binding_"):
             payload = json.loads(binding.read_text())
-            key = {"binding_schema": "schema", "binding_digest": "comparison_sha256",
-                   "binding_source": "input_binding", "binding_artifacts": "artifact_hashes"}[mutation]
+            key = {
+                "binding_schema": "schema",
+                "binding_digest": "comparison_sha256",
+                "binding_source": "input_binding",
+                "binding_artifacts": "artifact_hashes",
+            }[mutation]
             payload[key] = None
             binding.write_text(json.dumps(payload))
         else:
@@ -198,9 +247,11 @@ class TestRenderReceipt:
         from red_line.release import finalize_render_pipeline, render_binding_issues
 
         root, report, path, custody = receipt_tree
+
         def pipeline():
             _clean_and_rebuild(root)
             (root / PDF_KEY).write_bytes((root / PDF_KEY).read_bytes() + b"\n% metadata variation\n")
+
         if pdf_text(root / PDF_KEY) is None:
             with pytest.raises(RuntimeError, match="artifact"):
                 finalize_render_pipeline(root, pipeline, custody)
@@ -230,9 +281,11 @@ class TestRenderReceipt:
         from red_line.release import finalize_render_pipeline
 
         root, _, path, custody = receipt_tree
+
         def pipeline():
             _clean_and_rebuild(root)
             (custody / path.name).write_text("changed")
+
         with pytest.raises(RuntimeError, match="preserved receipt changed"):
             finalize_render_pipeline(root, pipeline, custody)
 
@@ -321,7 +374,6 @@ class TestWheelSmoke:
             wheel_smoke(tmp_path)
 
 
-
 class TestPdfText:
     def test_unreadable_path_reports_unavailable_extraction(self, tmp_path):
         assert pdf_text(tmp_path / "absent.pdf") is None
@@ -378,9 +430,7 @@ class TestTemplateRenderPasses:
         bin_directory.mkdir()
         recording_uv = bin_directory / "uv"
         log = tmp_path / "pipeline-invocation.txt"
-        recording_uv.write_text(
-            '#!/bin/sh\nprintf "%s\\n" "$*" > "$UV_INVOCATION_LOG"\n', encoding="utf-8"
-        )
+        recording_uv.write_text('#!/bin/sh\nprintf "%s\\n" "$*" > "$UV_INVOCATION_LOG"\n', encoding="utf-8")
         recording_uv.chmod(0o755)
         monkeypatch.setenv("PATH", str(bin_directory))
         monkeypatch.setenv("RED_LINE_TEMPLATE_ROOT", str(template_root))
@@ -412,9 +462,7 @@ class TestTemplateRenderPasses:
         with pytest.raises(RuntimeError, match="uv is required"):
             render()
 
-    def test_an_absent_render_toolchain_fails_before_a_subprocess_is_launched(
-        self, tmp_path, monkeypatch
-    ):
+    def test_an_absent_render_toolchain_fails_before_a_subprocess_is_launched(self, tmp_path, monkeypatch):
         """A render truly cannot proceed without the engine, so this one raises.
 
         The old resolver handed ``subprocess`` a ``cwd`` three levels above the
@@ -442,7 +490,8 @@ class TestTemplateRenderPasses:
         recording_uv = bin_directory / "uv"
         recording_uv.write_text(
             '#!/bin/sh\nprintf "%s|%s\\n" "$PWD" "$*" >> "$UV_INVOCATION_LOG"\n'
-            'printf "%s" "${UV_PROJECT_ENVIRONMENT-unset}" > "$UV_RENDER_ENV_LOG"\n', encoding="utf-8"
+            'printf "%s" "${UV_PROJECT_ENVIRONMENT-unset}" > "$UV_RENDER_ENV_LOG"\n',
+            encoding="utf-8",
         )
         recording_uv.chmod(0o755)
 
@@ -567,9 +616,7 @@ class TestCompareArtifacts:
         assert result["renderer"]["template_root"] == str(template_root.resolve())
         assert "do not establish hermetic build security" in result["trust_boundary"]
 
-    def test_report_records_a_null_renderer_when_no_toolchain_is_present(
-        self, tmp_path, monkeypatch
-    ):
+    def test_report_records_a_null_renderer_when_no_toolchain_is_present(self, tmp_path, monkeypatch):
         """Comparing an already-built tree is meaningful with no engine present.
 
         This is the honest counterpart to the assertion above: the report used

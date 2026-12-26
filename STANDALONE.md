@@ -45,6 +45,12 @@ Run the full test suite with the coverage floor:
 .venv/bin/python -m pytest tests/ --cov=red_line --cov-fail-under=90
 ```
 
+Check the generated API index:
+
+```bash
+.venv/bin/python scripts/build_api_docs.py --check
+```
+
 Build the deterministic figures before the visual-bindings validator, which
 reads the generated `output/figures/` tree:
 

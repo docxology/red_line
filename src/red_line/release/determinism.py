@@ -10,7 +10,13 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from .provenance import digest_tree, find_template_root, git_revision, require_template_root, render_source_binding
+from .provenance import (
+    digest_tree,
+    find_template_root,
+    git_revision,
+    require_template_root,
+    render_source_binding,
+)
 from .snapshot import write_snapshot
 
 ARTIFACT_DIRECTORIES = ("pdf", "web", "figures")

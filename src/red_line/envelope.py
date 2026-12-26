@@ -63,10 +63,8 @@ SCOPE_AND_NONCLAIMS: tuple[str, ...] = (
     "vocabulary, and the quality of the intake",
     "'verified' means a reviewable artifact or source was identified, not "
     "that it is accurate, complete, current, or lawfully obtained",
-    "a named authorization is a visible escalation record and never "
-    "releases a blocking result",
-    "the evaluator is lexical over a declared scope, not semantic over "
-    "free text",
+    "a named authorization is a visible escalation record and never releases a blocking result",
+    "the evaluator is lexical over a declared scope, not semantic over free text",
     "does not rank, merge, or evaluate the other line instruments",
 )
 
@@ -275,13 +273,17 @@ def envelope_finding_issues(envelope: ReportEnvelope, finding: ReviewFinding) ->
     """Precise local agreement diagnostics; disagreement does not identify an edited side."""
 
     expected = {
-        "report_ref": report_digest(finding), "review_date": finding.reviewed_on,
-        "native_status": finding.classification.value, "registry_digest": finding.registry_digest,
+        "report_ref": report_digest(finding),
+        "review_date": finding.reviewed_on,
+        "native_status": finding.classification.value,
+        "registry_digest": finding.registry_digest,
         "registry_version": finding.evaluator_version,
     }
     if not finding.registry_digest:
         return ("unbound finding has unbound provenance",)
-    return tuple(f"{name} disagreement" for name, value in expected.items() if getattr(envelope, name) != value)
+    return tuple(
+        f"{name} disagreement" for name, value in expected.items() if getattr(envelope, name) != value
+    )
 
 
 def envelope_digest(envelope: ReportEnvelope) -> str:

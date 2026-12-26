@@ -2,13 +2,15 @@
 # Standalone project; lineage of template_code_project.
 
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "red_line"
 version = "0.5.2"
 description = "A personal security boundary and explicit No document for dual-use development"
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE"]
 authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"},
 ]

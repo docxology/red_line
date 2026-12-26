@@ -5,6 +5,9 @@ from __future__ import annotations
 import importlib
 import json
 import re
+import subprocess
+import sys
+import tomllib
 from pathlib import Path
 
 from red_line import __version__
@@ -175,6 +178,43 @@ def test_api_cli_docs_cover_every_script_entry_point() -> None:
     assert scripts
     missing = [name for name in scripts if name not in cli_text]
     assert missing == [], f"scripts missing from docs/api/cli.md: {missing}"
+
+
+def test_pyproject_license_matches_citation_and_license_files() -> None:
+    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert pyproject["project"]["license"] == "MIT AND CC-BY-4.0"
+    assert pyproject["project"]["license-files"] == ["LICENSE"]
+    assert any(
+        requirement.startswith("setuptools>=77") for requirement in pyproject["build-system"]["requires"]
+    )
+    citation = CITATION.read_text(encoding="utf-8")
+    assert "  - MIT\n  - CC-BY-4.0" in citation
+    assert "SPDX identifiers: `MIT` (code), `CC-BY-4.0`" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+
+
+def test_generated_api_index_is_current() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "build_api_docs.py"), "--check"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_active_docs_do_not_use_compliance_name() -> None:
+    active = [
+        ROOT / "CONTRIBUTING.md",
+        ROOT / "docs" / "verification.md",
+        ROOT / "docs" / "documentation-index.md",
+    ]
+    active.extend(sorted((ROOT / "docs" / "api").glob("*.md")))
+    active.extend(sorted((ROOT / "docs" / "guides").glob("*.md")))
+    active.extend(sorted((ROOT / "docs" / "releases").glob("*.md")))
+    offenders = [
+        str(path.relative_to(ROOT)) for path in active if "compliance-" in path.read_text(encoding="utf-8")
+    ]
+    assert offenders == [], f"compliance- prefix in active docs: {offenders}"
 
 
 def test_no_absolute_local_path_is_shipped() -> None:

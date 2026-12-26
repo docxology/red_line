@@ -133,8 +133,11 @@ class ReviewFinding:
         _validate_review_date(self.reviewed_on)
         object.__setattr__(self, "implicated_ids", tuple(self.implicated_ids))
         object.__setattr__(
-            self, "declared_scope", tuple(sorted(normalize_scope(frozenset(self.declared_scope))))
-            if self.registry_digest else tuple(self.declared_scope)
+            self,
+            "declared_scope",
+            tuple(sorted(normalize_scope(frozenset(self.declared_scope))))
+            if self.registry_digest
+            else tuple(self.declared_scope),
         )
         object.__setattr__(self, "reason_codes", tuple(self.reason_codes))
         object.__setattr__(self, "missing_evidence", tuple(self.missing_evidence))
@@ -181,10 +184,19 @@ def review_engagement(
     # Bind evidence freshness to the date printed on the finding. Without this
     # explicit as_of, a backdated record could silently be evaluated against a
     # different day than the record claims.
-    lines = tuple(sorted(
-        (replace(line, scope=tuple(sorted(line.scope)), exemptions=tuple(sorted(line.exemptions, key=lambda ex: ex.id)))
-         for line in lines), key=lambda line: line.id,
-    ))
+    lines = tuple(
+        sorted(
+            (
+                replace(
+                    line,
+                    scope=tuple(sorted(line.scope)),
+                    exemptions=tuple(sorted(line.exemptions, key=lambda ex: ex.id)),
+                )
+                for line in lines
+            ),
+            key=lambda line: line.id,
+        )
+    )
     assessment = evaluate_action(action, lines, as_of=on)
     finding = _render_finding(assessment)
     hints = _undeclared_scope_hints(action, lines)
@@ -214,7 +226,9 @@ def review_engagement(
 
 
 def replay_finding(
-    finding: ReviewFinding, snapshot: str | None, lines: tuple[RedLine, ...] = PERSONAL_RED_LINES,
+    finding: ReviewFinding,
+    snapshot: str | None,
+    lines: tuple[RedLine, ...] = PERSONAL_RED_LINES,
 ) -> tuple[str, ...]:
     """Report unavailable provenance or replay disagreement; local replay does not verify facts."""
 

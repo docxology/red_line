@@ -90,7 +90,7 @@ permission. Store `canonical_report(finding)` beside the envelope.
 ## Version
 
 `__version__` is the package version string, equal to
-`red_line.version.PROJECT_VERSION` and the value `pyproject.toml` resolves
-dynamically. See [publication and citation](../publication.md) for the release
+`red_line.version.PROJECT_VERSION` and the static `[project].version` declared
+in `pyproject.toml`. See [publication and citation](../publication.md) for the release
 metadata contract and [README limitations](../../README.md#limitations-read-this)
 for what findings and envelopes can claim.
