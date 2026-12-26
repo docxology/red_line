@@ -73,7 +73,7 @@ from .registry import (
     SOURCE_FRAMEWORK,
     SOURCE_URL,
 )
-from .version import PROJECT_VERSION
+from .version import PROJECT_VERSION as PROJECT_VERSION
 from .oversight.findings import replay_finding
 from .oversight.intake import (
     canonical_intake,
@@ -83,7 +83,7 @@ from .oversight.intake import (
     EVALUATOR_ID,
 )
 
-__version__ = PROJECT_VERSION
+__version__ = "0.5.2"
 
 __all__ = [
     "UNBOUND_REPORT_SCHEMA",
