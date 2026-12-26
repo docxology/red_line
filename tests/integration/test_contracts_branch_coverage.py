@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import copy
 from contextlib import contextmanager
 from importlib.metadata import PackageNotFoundError
@@ -449,14 +450,21 @@ def test_validate_release_bindings_detects_metadata_and_beacon_drift(tmp_path: P
         encoding="utf-8",
     )
     pyproject_path = tmp_path / "pyproject.toml"
-    pyproject_path.write_text(
-        pyproject_path.read_text(encoding="utf-8").replace(
-            'version = {attr = "red_line.version.PROJECT_VERSION"}',
-            'version = {attr = "red_line.version.BROKEN"}',
-            1,
-        ),
-        encoding="utf-8",
-    )
+    pyproject_text = pyproject_path.read_text(encoding="utf-8")
+    if 'version = {attr = "red_line.version.PROJECT_VERSION"}' in pyproject_text:
+        pyproject_path.write_text(
+            pyproject_text.replace(
+                'version = {attr = "red_line.version.PROJECT_VERSION"}',
+                'version = {attr = "red_line.version.BROKEN"}',
+                1,
+            ),
+            encoding="utf-8",
+        )
+    else:
+        pyproject_path.write_text(
+            re.sub(r'^version\s*=\s*"[^"]+"', 'version = "0.0.0"', pyproject_text, count=1, flags=re.M),
+            encoding="utf-8",
+        )
     citation_path = tmp_path / "CITATION.cff"
     citation_path.write_text(
         citation_path.read_text(encoding="utf-8").replace(f'version: "{version}"\n', "", 1), encoding="utf-8"

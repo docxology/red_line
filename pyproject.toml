@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "red_line"
-dynamic = ["version"]
+version = "0.5.2"
 description = "A personal security boundary and explicit No document for dual-use development"
 authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"},
@@ -58,8 +58,6 @@ exclude_lines = [
 where = ["src"]
 include = ["red_line*"]
 
-[tool.setuptools.dynamic]
-version = {attr = "red_line.version.PROJECT_VERSION"}
 
 [tool.ruff]
 target-version = "py311"

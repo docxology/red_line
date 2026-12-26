@@ -64,10 +64,14 @@ def validate_release_bindings(root: Path, *, require_rendered: bool = False) -> 
     for label, text in (("README", readme), ("manuscript config", config), ("CITATION", citation)):
         if f'"{__version__}"' not in text and f"`{__version__}`" not in text:
             errors.append(f"{label}: version {__version__} is not bound")
-    if (
-        'dynamic = ["version"]' not in pyproject
-        or 'version = {attr = "red_line.version.PROJECT_VERSION"}' not in pyproject
-    ):
+    static_version_bound = bool(
+        re.search(r'^version\s*=\s*"' + re.escape(__version__) + r'"\s*$', pyproject, re.MULTILINE)
+    )
+    dynamic_version_bound = (
+        'dynamic = ["version"]' in pyproject
+        and 'version = {attr = "red_line.version.PROJECT_VERSION"}' in pyproject
+    )
+    if not (static_version_bound or dynamic_version_bound):
         errors.append("pyproject: version must resolve through red_line.version.PROJECT_VERSION")
     try:
         if installed_version("red-line") != __version__:
