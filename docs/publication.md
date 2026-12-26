@@ -21,8 +21,10 @@ BibTeX:
 ```
 
 `src/red_line/version.py` is the version authority. `CITATION.cff`,
-`.zenodo.json` and [manuscript configuration](manuscript/config.yaml) share its version;
-`tests/test_publication_metadata.py` fails if they disagree. Historical
+`.zenodo.json`, `codemeta.json` and [manuscript configuration](manuscript/config.yaml)
+share its version; `tests/test_publication_metadata.py` fails if they disagree.
+`codemeta.json` mirrors the citation title, author, date, keywords, and dual
+MIT/CC-BY-4.0 licenses and does not claim a DOI as a current-version identifier. Historical
 identifiers remain separate references rather than current-version identifiers.
 Update the source version in the [manuscript abstract](manuscript/00_abstract.md)
 with these fields so the combined HTML and Markdown carry the package version.

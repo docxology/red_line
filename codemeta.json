@@ -1,0 +1,46 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "Personal Red Lines for Development",
+  "description": "A versioned, evidence-gated personal security boundary and explicit No document for dual-use development work. It requires a complete, reviewable action intake before returning compliance, distinguishes outside-scope work from compliance, and records uncertainty as a blocking result rather than a permission. It is a personal auditability aid, not enforcement, legal compliance, semantic safety classification, or external certification.",
+  "version": "0.5.2",
+  "datePublished": "2026-11-09",
+  "dateModified": "2026-11-09",
+  "author": [
+    {
+      "@id": "https://orcid.org/0000-0001-6232-9096",
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Active Inference Institute"
+      },
+      "email": "daniel@activeinference.institute"
+    }
+  ],
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC-BY-4.0"
+  ],
+  "codeRepository": "https://github.com/docxology/red_line",
+  "repository": "https://github.com/docxology/red_line",
+  "url": "https://github.com/docxology/red_line",
+  "identifier": "https://github.com/docxology/red_line",
+  "keywords": [
+    "red lines",
+    "AI governance",
+    "dual-use",
+    "cognitive security",
+    "hash-based canary",
+    "precommitment",
+    "open science",
+    "personal governance",
+    "global political thought",
+    "research ethics",
+    "sociotechnical systems"
+  ],
+  "programmingLanguage": "Python",
+  "applicationCategory": "Research Application",
+  "softwareRequirements": "Python >=3.11"
+}

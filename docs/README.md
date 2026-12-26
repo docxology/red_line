@@ -22,8 +22,10 @@ Current registry SHA-256:
 
 ## Start here
 
-- [Development setup and render commands](development.md)
+- [Standalone operating guide](../STANDALONE.md) — install, verification, and quality-gate commands
 - [Standalone workflow and link checks](standalone.md)
+- [Python API and command-line reference](api/README.md)
+- [Development setup and render commands](development.md)
 - [Manuscript and section order](manuscript/README.md)
 - [Publication and citation](publication.md)
 - [Historical release packets](releases/README.md), [release backlog](backlog.md), and [release history](../CHANGELOG.md)
@@ -32,7 +34,7 @@ Current registry SHA-256:
 
 | Area | Source |
 |---|---|
-| Public API | [`../src/red_line/__init__.py`](../src/red_line/__init__.py) |
+| Public API | [API reference](api/README.md) · [`../src/red_line/__init__.py`](../src/red_line/__init__.py) |
 | Evidence and classifications | [`evaluator-semantics.md`](evaluator-semantics.md) |
 | Operator sequence | [`decision-protocol.md`](decision-protocol.md) |
 | Claim-to-evidence map | [`claim-register.md`](claim-register.md) |

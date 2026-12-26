@@ -11,7 +11,9 @@ appear in this repository only as prose, never as code.
 Separation is not the hard part. Staying honest after separation is, because a
 separated copy still has to say what it is, what it can establish, and what it
 cannot do without the things it was separated from. What follows is that
-statement.
+statement. The top-level [STANDALONE.md](../STANDALONE.md) is the
+command-oriented operating guide; this page carries the full rationale and
+separation contract.
 
 ## What a separated copy is
 

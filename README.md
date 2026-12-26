@@ -58,6 +58,10 @@ The full architecture — the modular `src/red_line/` package, the import DAG, a
 [documentation index](docs/README.md) links to setup, verification,
 publication, and the [manuscript](docs/manuscript/README.md).
 
+Operating from a separated checkout? Start with [STANDALONE.md](STANDALONE.md)
+for installation, verification, and quality-gate commands. The Python exports
+and repository scripts are indexed in [docs/api/README.md](docs/api/README.md).
+
 ## Historical four-line orientation
 
 Red Line answers **what must be refused**. It is the security boundary and the

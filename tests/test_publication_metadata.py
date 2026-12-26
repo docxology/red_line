@@ -2,18 +2,51 @@
 
 from __future__ import annotations
 
+import importlib
 import json
 import re
 from pathlib import Path
 
 from red_line import __version__
+from red_line.version import PROJECT_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 CITATION = ROOT / "CITATION.cff"
 ZENODO = ROOT / ".zenodo.json"
+CODEMETA = ROOT / "codemeta.json"
 CONFIG = ROOT / "docs" / "manuscript" / "config.yaml"
+STANDALONE = ROOT / "STANDALONE.md"
+DOCS = ROOT / "docs"
+API_DIR = DOCS / "api"
 
 SELF = "red_line"
+
+API_MODULES = (
+    "red_line",
+    "red_line.evaluation",
+    "red_line.registry",
+    "red_line.canary",
+    "red_line.contracts",
+    "red_line.envelope",
+    "red_line.release",
+    "red_line.model",
+    "red_line.oversight",
+    "red_line.invariants",
+    "red_line.analysis",
+    "red_line.figures",
+)
+
+
+def _relative_links(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    targets = re.findall(r"\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)", text)
+    return [target for target in targets if not target.startswith(("http://", "https://", "mailto:", "#"))]
+
+
+def _api_pages_text() -> str:
+    pages = sorted(API_DIR.glob("*.md"))
+    assert pages, "docs/api has no Markdown pages"
+    return "\n".join(page.read_text(encoding="utf-8") for page in pages)
 
 
 def _config_paper_version() -> str:
@@ -38,12 +71,14 @@ def _cff_field(name: str) -> str:
     raise AssertionError(f"{name} not found in CITATION.cff")
 
 
-def test_the_four_version_statements_agree() -> None:
-    """Package, manuscript, CITATION.cff, and .zenodo.json state one version."""
+def test_the_version_statements_agree() -> None:
+    """Package, manuscript, CITATION.cff, .zenodo.json, and codemeta.json agree."""
 
     zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
-    assert _cff_field("version") == __version__
+    codemeta = json.loads(CODEMETA.read_text(encoding="utf-8"))
+    assert _cff_field("version") == __version__ == PROJECT_VERSION
     assert zenodo["version"] == __version__
+    assert codemeta["version"] == __version__
     assert _config_paper_version() == __version__
 
 
@@ -55,6 +90,91 @@ def test_the_citation_names_this_repository_exactly() -> None:
         item["identifier"] for item in zenodo["related_identifiers"] if item["relation"] == "isSupplementTo"
     ]
     assert supplements == [expected]
+
+
+def test_codemeta_mirrors_citation_and_zenodo_metadata() -> None:
+    codemeta = json.loads(CODEMETA.read_text(encoding="utf-8"))
+    zenodo = json.loads(ZENODO.read_text(encoding="utf-8"))
+    assert codemeta["@context"] == "https://doi.org/10.5063/schema/codemeta-2.0"
+    assert codemeta["@type"] == "SoftwareSourceCode"
+    assert codemeta["name"] == zenodo["title"] == _cff_field("title")
+    assert codemeta["description"].startswith("A versioned, evidence-gated personal security boundary")
+    assert codemeta["datePublished"] == _cff_field("date-released")
+    assert codemeta["dateModified"] == _cff_field("date-released")
+    repository = f"https://github.com/docxology/{SELF}"
+    assert codemeta["codeRepository"] == codemeta["repository"] == codemeta["url"] == repository
+    assert codemeta["identifier"] == repository
+    assert codemeta["keywords"] == zenodo["keywords"]
+    assert codemeta["programmingLanguage"] == "Python"
+    assert codemeta["license"] == [
+        "https://spdx.org/licenses/MIT",
+        "https://spdx.org/licenses/CC-BY-4.0",
+    ]
+    authors = codemeta["author"]
+    assert len(authors) == 1
+    author = authors[0]
+    assert author["givenName"] == "Daniel Ari"
+    assert author["familyName"] == "Friedman"
+    assert author["@id"] == "https://orcid.org/0000-0001-6232-9096"
+    assert author["affiliation"]["name"] == "Active Inference Institute"
+    serialized = json.dumps(codemeta)
+    assert "10.5281/zenodo.24069256" not in serialized
+    assert "10.5281/zenodo.21754240" not in serialized
+
+
+def test_standalone_guide_is_operational_and_discoverable() -> None:
+    text = STANDALONE.read_text(encoding="utf-8")
+    assert len(text.splitlines()) >= 40
+    for required in (
+        "uv sync --locked --extra dev",
+        ".venv/bin/python -m pytest tests/ --cov=red_line --cov-fail-under=90",
+        ".venv/bin/python scripts/quality_gate.py --as-of",
+        ".venv/bin/python scripts/check_canary.py --as-of",
+        ".venv/bin/python scripts/build_figures.py",
+        ".venv/bin/python scripts/validate_visual_bindings.py",
+        ".venv/bin/python scripts/build_release_manifest.py",
+        "docs/standalone.md",
+        "docs/development.md",
+        "docs/api/README.md",
+    ):
+        assert required in text
+    for target in _relative_links(STANDALONE):
+        assert (STANDALONE.parent / target.split("#", 1)[0]).exists(), target
+
+
+def test_documentation_indexes_standalone_and_api_reference() -> None:
+    docs_index = (DOCS / "README.md").read_text(encoding="utf-8")
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "../STANDALONE.md" in docs_index
+    assert "api/README.md" in docs_index
+    assert "docs/api/README.md" in agents
+    assert "STANDALONE.md" in readme
+    assert "docs/api/README.md" in readme
+    assert (API_DIR / "README.md").is_file()
+    assert (API_DIR / "AGENTS.md").is_file()
+    for page in API_DIR.glob("*.md"):
+        for target in _relative_links(page):
+            assert (page.parent / target.split("#", 1)[0]).exists(), (page.name, target)
+
+
+def test_api_docs_cover_every_public_export() -> None:
+    text = _api_pages_text()
+    missing = []
+    for module_name in API_MODULES:
+        module = importlib.import_module(module_name)
+        for name in getattr(module, "__all__", ()):
+            if name not in text:
+                missing.append(f"{module_name}.{name}")
+    assert missing == [], f"public exports missing from docs/api: {missing}"
+
+
+def test_api_cli_docs_cover_every_script_entry_point() -> None:
+    cli_text = (API_DIR / "cli.md").read_text(encoding="utf-8")
+    scripts = sorted(path.name for path in (ROOT / "scripts").glob("*.py") if path.name != "__init__.py")
+    assert scripts
+    missing = [name for name in scripts if name not in cli_text]
+    assert missing == [], f"scripts missing from docs/api/cli.md: {missing}"
 
 
 def test_no_absolute_local_path_is_shipped() -> None:

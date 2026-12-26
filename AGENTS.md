@@ -3,7 +3,9 @@
 This project is its own repository — `docxology/red_line` — and is also
 developed as one project inside the author's private projects tree. It runs in
 both. Read this file with [`README.md`](README.md),
-[standalone guide](docs/standalone.md), and the relevant documentation under
+[standalone guide](docs/standalone.md), the
+[top-level standalone guide](STANDALONE.md), the
+[API reference](docs/api/README.md), and the relevant documentation under
 [`docs/`](docs/README.md) before editing. There is no parent guidance file to
 read: a copy of this repository is the whole of what is being edited, and any
 instruction that only makes sense one directory up does not travel with it.
