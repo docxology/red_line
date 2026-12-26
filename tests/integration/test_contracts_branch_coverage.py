@@ -1,8 +1,8 @@
-import re
 """Synthetic-tree branch coverage for the packaged contracts validators."""
 
 from __future__ import annotations
 
+import re
 import copy
 from contextlib import contextmanager
 from importlib.metadata import PackageNotFoundError
