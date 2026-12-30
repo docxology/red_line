@@ -2,6 +2,10 @@
 
 ## How to cite
 
+For the unreleased development version `2026.12.30`, cite the repository
+and exact commit using [CITATION.cff](../CITATION.cff). The draft date
+records the source update. It confers no new author attestation or deposit.
+
 For source version 0.5.2, use the repository citation until an archive for that exact edition is independently verified:
 
 > Friedman, D. A. (2026). *Personal Red Lines for Development* (version
@@ -23,13 +27,13 @@ BibTeX:
 `src/red_line/version.py` is the version authority. `CITATION.cff`,
 `.zenodo.json`, `codemeta.json` and [manuscript configuration](manuscript/config.yaml)
 share its version; `tests/test_publication_metadata.py` fails if they disagree.
-`codemeta.json` mirrors the citation title, author, date, keywords, and dual
+`codemeta.json` mirrors the citation title, author, keywords, and dual
 MIT/CC-BY-4.0 licenses and does not claim a DOI as a current-version identifier. Historical
 identifiers remain separate references rather than current-version identifiers.
 Update the source version in the [manuscript abstract](manuscript/00_abstract.md)
 with these fields so the combined HTML and Markdown carry the package version.
 
-## Current documentation-only patch
+## Historical 0.5.2 documentation patch
 
 Version 0.5.2 updates citation and publication metadata. Native semantics,
 registry identity, and schemas are unchanged. Retained reports, canaries, source

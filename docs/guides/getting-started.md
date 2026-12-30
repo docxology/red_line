@@ -1,6 +1,9 @@
 # Getting started
 
-Publication: redline — Daniel Ari Friedman. Cite this edition (0.5.2) through the repository: CITATION.cff · Historical v0.5.1 source archive (not this version): 10.5281/zenodo.24069256
+For the development source, cite Daniel Ari Friedman's Red Line with its
+[version and repository](../../CITATION.cff) and the exact commit. The
+[v0.5.1 archive](https://doi.org/10.5281/zenodo.24069256) identifies that
+earlier source alone.
 
 ## Run the local checks
 

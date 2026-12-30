@@ -83,7 +83,7 @@ from .oversight.intake import (
     EVALUATOR_ID,
 )
 
-__version__ = "0.5.2"
+__version__ = "2026.12.30"
 
 __all__ = [
     "UNBOUND_REPORT_SCHEMA",

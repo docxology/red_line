@@ -1,6 +1,9 @@
 # red_line
 
-**Publication:** red_line — Daniel Ari Friedman. Cite this edition (0.5.2) through the repository: [CITATION.cff](CITATION.cff) · Historical `v0.5.1` source archive (not this version): [10.5281/zenodo.24069256](https://doi.org/10.5281/zenodo.24069256)
+**Development version `2026.12.30`** by Daniel Ari Friedman. Use
+[CITATION.cff](CITATION.cff) together with the exact commit.
+See the [0.5.2 source notes](docs/releases/v0.5.2.md) and the
+[historical v0.5.1 source archive](https://doi.org/10.5281/zenodo.24069256).
 
 **A versioned personal security boundary — a beacon, canary, and explicit No
 document — for dual-use development work.**
@@ -29,7 +32,7 @@ It is two things at once:
   staleness of a fresh attestation is the signal), **not** the legal instrument: it
   makes weakening the standard visible and auditable; it does not prevent it.
 
-> Version `0.5.2` · registry SHA-256 `72835fd8…f5aad7` · living document — versioned, revisable, diffable (publicly so once published).
+> Registry carried forward from `0.5.2` · registry SHA-256 `72835fd8…f5aad7` · living document — versioned, revisable, diffable (publicly so once published).
 
 ## What it does
 

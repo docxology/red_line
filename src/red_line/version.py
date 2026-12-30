@@ -2,4 +2,4 @@
 
 from __future__ import annotations
 
-PROJECT_VERSION = "0.5.2"
+PROJECT_VERSION = "2026.12.30"

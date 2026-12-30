@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import importlib
 import json
 import re
@@ -83,6 +84,12 @@ def test_the_version_statements_agree() -> None:
     assert zenodo["version"] == __version__
     assert codemeta["version"] == __version__
     assert _config_paper_version() == __version__
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["version"] == PROJECT_VERSION
+    packages = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))["package"]
+    assert [item["version"] for item in packages if item["name"] == "red-line"] == [PROJECT_VERSION]
+    assert re.fullmatch(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}", PROJECT_VERSION)
+    date.fromisoformat(PROJECT_VERSION.replace(".", "-"))
 
 
 def test_the_citation_names_this_repository_exactly() -> None:
@@ -102,8 +109,26 @@ def test_codemeta_mirrors_citation_and_zenodo_metadata() -> None:
     assert codemeta["@type"] == "SoftwareSourceCode"
     assert codemeta["name"] == zenodo["title"] == _cff_field("title")
     assert codemeta["description"].startswith("A versioned, evidence-gated personal security boundary")
-    assert codemeta["datePublished"] == _cff_field("date-released")
-    assert codemeta["dateModified"] == _cff_field("date-released")
+    config = CONFIG.read_text(encoding="utf-8")
+    status = re.findall(r"^  release_status: (\S+)$", config, re.MULTILINE)
+    assert status in (["unreleased"], ["released"])
+    if status == ["unreleased"]:
+        draft = PROJECT_VERSION.replace(".", "-")
+        assert codemeta["dateModified"] == draft
+        assert f'  date: "{draft}"' in config.splitlines()
+        assert "datePublished" not in codemeta
+        assert not re.search(r"^(date-released|doi):", CITATION.read_text(encoding="utf-8"), re.MULTILINE)
+        assert "doi" not in zenodo and "publication_date" not in zenodo
+        assert not re.search(r"^  doi:", config, re.MULTILINE)
+        latest = next(
+            line for line in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+            if line.startswith("## ") and line != "## [Unreleased]"
+        )
+        assert latest == f"## [{PROJECT_VERSION}] (planned)"
+    else:
+        released = _cff_field("date-released")
+        assert date.fromisoformat(released).isoformat() == released
+        assert codemeta["datePublished"] == codemeta["dateModified"] == released
     repository = f"https://github.com/docxology/{SELF}"
     assert codemeta["codeRepository"] == codemeta["repository"] == codemeta["url"] == repository
     assert codemeta["identifier"] == repository

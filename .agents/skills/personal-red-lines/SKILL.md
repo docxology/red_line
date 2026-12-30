@@ -10,7 +10,7 @@ description: >-
   coverage, has a red line changed, propose a red-line edit.
 source: docxology/daf-skills (private)
 public_descriptor: true
-version: 0.5.2
+version: 2026.12.30
 ---
 
 # personal-red-lines

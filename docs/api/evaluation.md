@@ -28,9 +28,10 @@ Behavior:
 
 1. **Scope normalization.** `normalize_scope` canonicalizes declared tokens
    using explicit aliases and ASCII NFKC folding. A malformed token produces
-   `invalid_scope`; an empty scope, unknown scope marker (`unknown`,
-   `unspecified`, `tbd`, `unclear`), declared context unknown, ambiguity flag,
-   or deployment-tier conflict with the declared scope blocks the intake.
+   `invalid_scope`. An empty scope, a token in
+   [`UNKNOWN_SCOPE_MARKERS`](../../src/red_line/model/red_line.py) such as
+   `unknown`, a declared context unknown, an ambiguity flag, or a deployment-tier
+   conflict with the declared scope blocks the intake.
 2. **Evidence gate.** Every `EvidenceKind` needs at least one `VERIFIED`
    record that is not stale (and not future-dated) at `as_of`. Missing,
    unresolved (self-asserted, unverified, or contradicted), and stale evidence
@@ -66,8 +67,10 @@ Required fields: `purpose`, `end_use`, `affected_parties`, `data_provenance`,
 `legal_basis`, `human_control`, `deployment`, `downstream_transfer`, and
 `capability_scope`. Optional `evidence: tuple[EvidenceRecord, ...] = ()` and
 `unknowns: tuple[str, ...] = ()`. A field value may be `not_applicable` only
-when a verified evidence record supports that dimension; missing sentinels
-(`unknown`, `unspecified`, `tbd`, `unclear`, or blank) are intake defects.
+when a verified evidence record supports that dimension. The evaluator trims
+whitespace and folds case before comparing fields with
+[`_MISSING_VALUES`](../../src/red_line/model/action.py). Blank fields and
+markers such as `unknown`, `unspecified` and `unclear` count as missing.
 
 Methods:
 
@@ -76,7 +79,7 @@ Methods:
 | `values()` | Map each `EvidenceKind` to the corresponding context string. |
 | `evidence_for(kind)` | Return all records for one `EvidenceKind`, including duplicates. |
 | `has_verified_evidence(kind, as_of=None, max_age_days=180)` | True when a `VERIFIED` record is present and not stale at `as_of`. |
-| `missing_fields(as_of=None, max_age_days=180)` | Return kinds with missing/placeholder values or no verified record. |
+| `missing_fields(as_of=None, max_age_days=180)` | Return kinds with a missing value or no verified record. |
 | `stale_evidence(as_of, max_age_days=180)` | Return kinds with any future-dated or over-age record. |
 | `unresolved_evidence(as_of=None, max_age_days=180)` | Return kinds with self-asserted, unverified, or contradicted records that are not resolved by verified evidence (contradictions always remain). |
 | `evidence_gate(as_of)` | Return an `EvidenceGate` snapshot. |

@@ -51,9 +51,10 @@ dated author decision; private workflow material is not part of this contract.
 software/modeling/cogsec charter to cover nonprofit stewardship — flagged
 separately because it is a scope-of-the-instrument decision, not just a new line.
 
-## Current-release decision records
+## Decision records carried forward from 0.5.2
 
-The following records make the non-adoption state explicit. No candidate has
+The development source in version `2026.12.30` carries these records forward
+without a new decision. The following records make the non-adoption state explicit. No candidate has
 author assent for adoption in version `0.5.2`; each remains a proposal requiring
 an affirmative future decision. These records are not registry entries and do
 not change `PERSONAL_RED_LINES`. The machine-readable mirror is
