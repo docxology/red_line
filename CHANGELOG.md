@@ -3,6 +3,9 @@
 
 ## [Unreleased]
 
+- Verify the bibliography, configuration and complete configured source set
+  when checking the offline Markdown render manifest.
+
 - Align repository metadata and docs with the docxology public-repository standard.
 
 ## 0.5.2 — 2026-11-09

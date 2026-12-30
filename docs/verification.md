@@ -24,6 +24,21 @@ uv run --no-sync python -m pytest -q
 | Documentation | `docs/` pages and local links resolve |
 | Versioning | version `0.5.2` is consistent across `pyproject.toml`, `src/red_line/version.py`, `CITATION.cff`, and `CHANGELOG.md` |
 
+## Offline Markdown manifest
+
+Use a fresh temporary directory for the standalone workflow's Markdown check.
+
+```bash
+render_dir=$(mktemp -d) &&
+  python3 .github/checks/render_manuscript.py --root . --output-dir "$render_dir" --formats md &&
+  python3 .github/checks/render_manuscript.py --root . --output-dir "$render_dir" --check
+```
+
+The check compares the configured section set and the SHA-256 digests of
+the sections, bibliography, configuration and rendered files. Run the check
+again after editing an input to detect a stale render. Publication artifacts
+have a [separate validation procedure](standalone.md).
+
 ## Expected results
 
 Tests pass and the repository satisfies the required checks of
