@@ -1,11 +1,13 @@
 # red_line — manuscript configuration.
 # A versioned personal red-line framework (beacon + canary) for development work.
 
+manuscript_dir: docs/manuscript
+
 paper:
   title: "Personal Red Lines for Development"
   subtitle: "An Evidence-Gated Personal Security Boundary and Explicit No Document for Dual-Use Development"
-  version: "0.5.2"
-  date: "2026-11-09"
+  version: "2026.12.30"
+  date: "2026-12-30"
   description: "A personal security boundary and explicit No document for dual-use development."
   cover:
     image: "assets/cover/red_line_cover.png"
@@ -19,6 +21,7 @@ authors:
     corresponding: true
 
 publication:
+  release_status: unreleased
   archived_version: "0.5.1"
   archived_version_doi: "10.5281/zenodo.24069256"
   github_repository: "docxology/red_line"

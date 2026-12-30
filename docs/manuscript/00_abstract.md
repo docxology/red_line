@@ -53,4 +53,4 @@ Golden Line addresses aspiration; White Line addresses absence, restraint, and
 unknowability. They cross-reference one another without importing their
 substantive methods into this refusal boundary.
 
-This manuscript describes Red Line source version **0.5.2**.
+This draft describes Red Line development version **2026.12.30**.

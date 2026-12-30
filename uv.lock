@@ -205,7 +205,7 @@ wheels = [
 
 [[package]]
 name = "red-line"
-version = "0.5.2"
+version = "2026.12.30"
 source = { editable = "." }
 
 [package.optional-dependencies]

@@ -1,9 +1,8 @@
 cff-version: 1.2.0
-message: "Cite this version through the repository. The DOI in references identifies a historical archive, not this version."
+message: "Cite the development version and commit through the repository. The references identify separate historical archives."
 type: software
 title: "Personal Red Lines for Development"
-version: "0.5.2"
-date-released: "2026-11-09"
+version: "2026.12.30"
 authors:
   - family-names: "Friedman"
     given-names: "Daniel Ari"

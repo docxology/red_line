@@ -3,9 +3,8 @@
   "@type": "SoftwareSourceCode",
   "name": "Personal Red Lines for Development",
   "description": "A versioned, evidence-gated personal security boundary and explicit No document for dual-use development work. It requires a complete, reviewable action intake before returning compliance, distinguishes outside-scope work from compliance, and records uncertainty as a blocking result rather than a permission. It is a personal auditability aid, not enforcement, legal compliance, semantic safety classification, or external certification.",
-  "version": "0.5.2",
-  "datePublished": "2026-11-09",
-  "dateModified": "2026-11-09",
+  "version": "2026.12.30",
+  "dateModified": "2026-12-30",
   "author": [
     {
       "@id": "https://orcid.org/0000-0001-6232-9096",

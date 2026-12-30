@@ -22,7 +22,7 @@ uv run --no-sync python -m pytest -q
 | Claim and release bindings | `scripts/validate_source_claims.py`, `scripts/validate_claim_register.py`, `scripts/validate_proposed_red_lines.py`, `scripts/validate_release_bindings.py` |
 | Canary | `scripts/check_canary.py --as-of 2026-11-09` |
 | Documentation | `docs/` pages and local links resolve |
-| Versioning | version `0.5.2` is consistent across `pyproject.toml`, `src/red_line/version.py`, `CITATION.cff`, and `CHANGELOG.md` |
+| Versioning | `python -m pytest tests/test_publication_metadata.py -q` checks the [version and publication rules](guides/versioning-and-releases.md). |
 
 ## Offline Markdown manifest
 

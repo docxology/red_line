@@ -39,6 +39,9 @@ jobs:
       - name: Check generated API docs
         run: uv run --no-sync python scripts/build_api_docs.py --check
 
+      - name: Check publication metadata and version agreement
+        run: uv run --no-sync python -m pytest tests/test_publication_metadata.py -q
+
       - name: Run the project quality gate
         run: uv run --no-sync python scripts/quality_gate.py --as-of "$(date -u +%F)"
 

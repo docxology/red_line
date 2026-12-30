@@ -8,6 +8,13 @@
 
 - Align repository metadata and docs with the docxology public-repository standard.
 
+## [2026.12.30] (planned)
+
+- Use the calendar date for development versions and check draft metadata
+  before the full quality gate. Keep historical source and archive identities.
+- Carry forward the seven lines, six proposals and the original dated canary
+  unchanged. Replay retained findings with the evaluator version that created them.
+
 ## 0.5.2 — 2026-11-09
 
 - Disable caller fsmonitor configuration for authoritative read-only render
