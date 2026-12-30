@@ -340,10 +340,32 @@ def check_manuscript(root: Path, output_dir: Path | None = None) -> list[dict[st
     except json.JSONDecodeError as error:
         checks.append(_check("manuscript.render.manifest", "required", False, f"invalid manifest: {error}"))
         return checks
+    if not isinstance(manifest, dict):
+        checks.append(_check("manuscript.render.manifest", "required", False, "expected a JSON object"))
+        return checks
+    if any(check["status"] == "fail" for check in checks):
+        return checks
+
     base = manuscript_dir(root)
-    sources = manifest.get("sources") or {}
-    stale = [name for name, digest in sources.items() if not (base / name).is_file() or _sha256(base / name) != digest]
-    checks.append(_check("manuscript.render.sources", "required", not stale, ", ".join(stale) or "sources match manifest"))
+    for key, filename in (("bibliography", "references.bib"), ("config", "config.yaml")):
+        path = base / filename
+        matches = path.is_file() and _sha256(path) == manifest.get(key)
+        detail = f"{filename} matches manifest" if matches else f"missing or stale digest for {filename}"
+        checks.append(_check(f"manuscript.render.{key}", "required", matches, detail))
+
+    # Read only validated source paths. An extra manifest key is a mismatch
+    # even if it points to an existing file with a matching digest.
+    names, errors = _listed_files(root, load_config(root))
+    sources = manifest.get("sources")
+    if not isinstance(sources, dict):
+        sources = {}
+    stale = set(sources).difference(names)
+    for name in names:
+        path = base / name
+        if not path.is_file() or _sha256(path) != sources.get(name):
+            stale.add(name)
+    detail = "; ".join(errors + sorted(stale)) or "sources match manifest"
+    checks.append(_check("manuscript.render.sources", "required", not errors and not stale, detail))
     outputs = manifest.get("outputs") or {}
     bad = [name for name, digest in outputs.items() if not (out / name).is_file() or _sha256(out / name) != digest]
     checks.append(_check("manuscript.render.outputs", "required", not bad, ", ".join(bad) or "outputs match manifest"))
